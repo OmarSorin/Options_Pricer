@@ -1,8 +1,6 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { callPayoff } from "../payoff";
-
-const MIN = 60;
-const MAX = 140;
+import { MAX_PRICE, PriceSlider } from "./PriceSlider";
 
 /** Lesson 1: choose the share price on expiry day, and see whether the option is worth using. */
 export function UseItOrNot({ strike, premium }: { strike: number; premium: number }) {
@@ -14,16 +12,7 @@ export function UseItOrNot({ strike, premium }: { strike: number; premium: numbe
       <label htmlFor="share-price">
         Share price on expiry day <output>${sharePrice}</output>
       </label>
-      <input
-        id="share-price"
-        type="range"
-        min={MIN}
-        max={MAX}
-        value={sharePrice}
-        style={{ "--filled": `${((sharePrice - MIN) / (MAX - MIN)) * 100}%` } as CSSProperties}
-        aria-valuetext={`$${sharePrice}`}
-        onChange={(e) => setSharePrice(Number(e.target.value))}
-      />
+      <PriceSlider id="share-price" value={sharePrice} onChange={setSharePrice} />
       <div className="outcome">
         <p>{decision(sharePrice, strike, saved)}</p>
         <p>
@@ -43,7 +32,7 @@ function PriceBar({ label, price, best }: { label: string; price: number; best: 
     <div className="price-bar">
       <span>{label}</span>
       <span>${price}</span>
-      <div className={best ? "bar bar-best" : "bar"} style={{ width: `${(price / MAX) * 100}%` }} />
+      <div className={best ? "bar bar-best" : "bar"} style={{ width: `${(price / MAX_PRICE) * 100}%` }} />
     </div>
   );
 }
