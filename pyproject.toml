@@ -11,16 +11,19 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6.100"]
+dev = ["pytest>=8", "hypothesis>=6.100", "httpx2>=2.0"]
 # Independent cross-checks: QuantLib reference prices and mutation testing.
 validation = ["QuantLib>=1.30", "cosmic-ray>=8.3"]
 # Convergence plot (scripts/plot_convergence.py).
 plots = ["matplotlib>=3.8"]
 # Interactive demo in the browser (app/streamlit_app.py).
 app = ["streamlit>=1.50"]
+# Web API used by the lessons site (api/main.py).
+api = ["fastapi>=0.115", "uvicorn>=0.30"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so tests can import api/
