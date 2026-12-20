@@ -136,7 +136,7 @@ from out-of-the-money options.
 
 ## How it is tested
 
-- **References outside the project:** Hull's example (0.235); the CLAUDE.md reference prices
+- **References outside the project:** Hull's example (0.235); the Black-Scholes reference prices
   (10.4506, 9.2270, 6.3301) give back 20% to 1e-5 (they are rounded to 4 decimals); a put
   price built from the call price by put-call parity (without `bs_price`) gives the same σ.
 - **The fallback matters:** a test runs plain Newton on the K = 150 call and checks that it

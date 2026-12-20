@@ -60,7 +60,7 @@ def test_far_out_of_the_money_converges_quickly():
 
 
 def test_reference_values_from_the_textbook_prices():
-    # The 4-decimal reference prices from CLAUDE.md give back sigma = 20% to about 1e-5
+    # The 4-decimal Black-Scholes reference prices give back sigma = 20% to about 1e-5
     # (they are rounded, so not exactly 0.2).
     assert implied_vol(10.4506, 100, 100, 1, 0.05) == pytest.approx(0.2, abs=1e-5)
     assert implied_vol(9.2270, 100, 100, 1, 0.05, q=0.02) == pytest.approx(0.2, abs=1e-5)
