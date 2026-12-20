@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { callPayoff } from "../payoff";
+import { aheadOrBehind, callPayoff } from "../payoff";
 import { MAX_PRICE, PriceSlider } from "./PriceSlider";
 
 /** Lesson 1: choose the share price on expiry day, and see whether the option is worth using. */
@@ -41,9 +41,4 @@ function decision(sharePrice: number, strike: number, saved: number): string {
   if (saved > 0) return `You use your option and save $${saved}.`;
   if (sharePrice === strike) return "Both prices are the same, so using it makes no difference.";
   return `You walk away, because a share costs only $${sharePrice}.`;
-}
-
-function aheadOrBehind(result: number): string {
-  if (result === 0) return "exactly even";
-  return result > 0 ? `$${result} ahead` : `$${-result} behind`;
 }
