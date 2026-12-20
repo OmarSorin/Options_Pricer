@@ -1,7 +1,8 @@
+import { lesson1 } from "./lesson1";
 import type { Lesson } from "./types";
 
 export const lessons: Lesson[] = [
-  { id: 1, title: "What is an option?", summary: "A small fee today for a choice later.", screens: [] },
+  lesson1,
   { id: 2, title: "Calls", summary: "The right to buy, and why people pay for it.", screens: [] },
   { id: 3, title: "Puts and insurance", summary: "The right to sell, and how it protects you.", screens: [] },
   { id: 4, title: "What makes an option cost more", summary: "Price, time and the strike.", screens: [] },
