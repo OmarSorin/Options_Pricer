@@ -139,3 +139,19 @@ test.each([
   expect(screen.getByText(decision)).toBeTruthy();
   expect(screen.getByText(result)).toBeTruthy();
 });
+
+// The numbers the lesson text promises, read from the charts themselves.
+test.each([
+  [2, "Your call as a picture", 105, ["exactly even"]], // the break-even price
+  [2, "Call or share?", 60, ["$5 behind", "$40 behind"]],
+  [2, "Call or share?", 100, ["$5 behind", "exactly even"]], // the catch
+  [3, "Your put as a picture", 80, ["$16 ahead"]],
+  [3, "Your share and your put", 60, ["$4 behind", "$40 behind"]], // the loss has a limit
+  [3, "Your share and your put", 130, ["$26 ahead", "$30 ahead"]], // still gains, $4 less
+])("lesson %d, %s: a share price of $%d gives %j", (id, title, price, results) => {
+  const index = lessons[id - 1].screens.findIndex((s) => s.title === title);
+  openAt(`#/lesson/${id}/${index + 1}`);
+  fireEvent.change(screen.getByRole("slider"), { target: { value: String(price) } });
+  const shown = [...document.querySelectorAll(".results strong")].map((e) => e.textContent);
+  expect(shown).toEqual(results);
+});
