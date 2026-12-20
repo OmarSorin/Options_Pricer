@@ -9,6 +9,7 @@
   --jam: #b02a50;
   --jam-dark: #8e1c3d;
   --jam-pale: #fcebf0;
+  --blueberry: #2f62a8; /* the second line on a chart; told apart from jam by colour-blind readers too */
   --leaf: #23684a;
   --leaf-pale: #e6f4ec;
 
@@ -20,16 +21,18 @@
 
   --awning-height: clamp(3.5rem, 12vw, 5.5rem);
   --awning-gap: clamp(1.5rem, 6vw, 3rem);
+  --chart-height: 11.5rem;
 
   color-scheme: light;
   accent-color: var(--jam);
 }
 
 /* Short phones: give the space to the lesson. */
-@media (max-height: 40rem) {
+@media (max-height: 44rem) {
   :root {
     --awning-height: 2.25rem;
     --awning-gap: 1rem;
+    --chart-height: 8.5rem;
   }
 }
 
@@ -425,6 +428,10 @@ article li::marker {
   margin-right: auto;
 }
 
+.sum {
+  font: 700 1.5rem/1.3 var(--display);
+}
+
 /* Quick check */
 
 .answers {
@@ -597,6 +604,120 @@ input[type="range"]:active::-moz-range-thumb {
 .outcome {
   min-height: 8.5rem; /* so the bars below stay still while the slider moves */
   margin-bottom: 0.5rem;
+}
+
+/* Payoff chart. Everything is placed in percentages, so it fits any screen width. */
+
+.chart,
+.chart-prices {
+  position: relative;
+  margin: 0 0.875rem; /* half the slider's handle, so the handle and the dots line up */
+}
+
+.chart {
+  height: var(--chart-height);
+  margin-top: 0.75rem;
+}
+
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart path {
+  fill: none;
+  stroke: var(--line-color);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.line-1 {
+  --line-color: var(--jam);
+}
+
+.line-2 {
+  --line-color: var(--blueberry);
+}
+
+.grid-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line);
+}
+
+.grid-line span {
+  position: absolute;
+  bottom: 0; /* the words stand on their line */
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.labels-right .grid-line span {
+  right: 0;
+}
+
+.grid-zero {
+  border-top-color: var(--ink-soft);
+}
+
+.chart-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--ink-soft);
+}
+
+.dot {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--page); /* keeps two dots apart when they overlap */
+  border-radius: 50%;
+  background: var(--line-color);
+  transform: translate(-50%, -50%);
+}
+
+.chart-prices {
+  height: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.chart-prices span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.play .results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.1rem;
+  font-size: 1.25rem;
+}
+
+.results strong {
+  margin-left: auto;
+}
+
+.key {
+  width: 1.25rem;
+  height: 0.3rem;
+  border-radius: 1rem;
+  background: var(--line-color);
 }
 
 /* Less motion: colours still change and text still fades, but nothing moves. */
