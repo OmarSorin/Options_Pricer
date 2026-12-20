@@ -1,0 +1,623 @@
+/* A bakery shopfront: striped awning on top, a quiet white page below. */
+:root {
+  --page: #ffffff;
+  --ink: #35182c; /* plum */
+  --ink-soft: #6d4d62;
+  --line: #e8dce4;
+  --butter: #ffd25e;
+  --butter-light: #ffe79f;
+  --jam: #b02a50;
+  --jam-dark: #8e1c3d;
+  --jam-pale: #fcebf0;
+  --leaf: #23684a;
+  --leaf-pale: #e6f4ec;
+
+  --display: "Gabarito Variable", sans-serif;
+  --text: "Atkinson Hyperlegible Next", sans-serif;
+
+  /* Motion. Settle: starts fast, slows down gently, never overshoots. */
+  --settle: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --awning-height: clamp(3.5rem, 12vw, 5.5rem);
+  --awning-gap: clamp(1.5rem, 6vw, 3rem);
+
+  color-scheme: light;
+  accent-color: var(--jam);
+}
+
+/* Short phones: give the space to the lesson. */
+@media (max-height: 40rem) {
+  :root {
+    --awning-height: 2.25rem;
+    --awning-gap: 1rem;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--butter);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Screen headings get focus from code, not from the keyboard, so they need no ring. */
+h1:focus {
+  outline: none;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.125rem/1.6 var(--text);
+}
+
+/* Old and new content share one grid cell, so they can overlap while one replaces the other. */
+.stage {
+  display: grid;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.page {
+  min-height: 100dvh;
+  overflow-x: clip; /* a sliding screen must not make the page scroll sideways */
+  background: var(--page);
+}
+
+main,
+footer {
+  width: 100%;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0 0 1.1rem;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--jam);
+  text-underline-offset: 0.2em;
+}
+
+a:active {
+  color: var(--jam-dark);
+}
+
+/* Awning: the progress bar */
+
+.awning {
+  display: flex;
+  height: var(--awning-height);
+  margin-bottom: var(--awning-gap);
+  filter: drop-shadow(0 3px 5px rgb(53 24 44 / 0.16));
+}
+
+.stripe {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 60% 60%;
+  background: var(--butter);
+}
+
+/* The raspberry cloth waits above the stripe and rolls down when the stripe is done. */
+.stripe::before {
+  display: block;
+  height: 100%;
+  background: var(--jam);
+  content: "";
+  transform: translateY(-101%);
+  transition: transform 600ms var(--settle);
+}
+
+.stripe:nth-child(even) {
+  background: var(--butter-light);
+}
+
+.stripe:nth-child(even)::before {
+  background: var(--jam-dark);
+}
+
+.stripe-done::before {
+  transform: none;
+}
+
+/* Where the cloth starts from when the page has only just appeared. */
+@starting-style {
+  .stripe-done::before {
+    transform: translateY(-101%);
+  }
+}
+
+/* Buttons. They react the moment they are pressed, and ease back when let go. */
+
+.button,
+.answer {
+  touch-action: manipulation; /* no double-tap zoom, so no delay on phones */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition:
+    transform 350ms var(--settle),
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+.button:active,
+.answer:active {
+  transform: scale(0.96);
+  transition-duration: 80ms;
+}
+
+.answer:active {
+  transform: scale(0.98); /* wider, so the same shrink would look bigger */
+}
+
+.shake {
+  animation: shake 350ms ease-out;
+}
+
+@keyframes shake {
+  20% {
+    translate: -6px;
+  }
+  45% {
+    translate: 5px;
+  }
+  70% {
+    translate: -3px;
+  }
+}
+
+.appear {
+  animation: appear 300ms var(--settle);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.button {
+  display: inline-block;
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  border: 2px solid var(--jam);
+  border-radius: 0.75rem;
+  background: var(--jam);
+  color: #fff;
+  font: 700 1.125rem/1.5 var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:active {
+  border-color: var(--jam-dark);
+  background: var(--jam-dark);
+  color: #fff;
+}
+
+.button[aria-disabled="true"] {
+  border-color: var(--line);
+  background: var(--line);
+  color: var(--ink-soft);
+}
+
+.button-quiet {
+  background: var(--page);
+  color: var(--jam);
+}
+
+.button-quiet:active {
+  border-color: var(--jam);
+  background: var(--jam-pale);
+  color: var(--jam-dark);
+}
+
+/* Only for a real mouse: on a touch screen, hover styles get stuck after a tap. */
+@media (hover: hover) {
+  a:hover {
+    color: var(--jam-dark);
+  }
+
+  .button:not(.button-quiet, [aria-disabled="true"]):hover {
+    border-color: var(--jam-dark);
+    background: var(--jam-dark);
+    color: #fff;
+  }
+
+  .button-quiet:hover {
+    background: var(--jam-pale);
+  }
+
+  .answer:not(.answer-right, .answer-wrong):hover {
+    border-color: var(--ink-soft);
+  }
+}
+
+/* Home */
+
+.lead {
+  margin-bottom: 1.75rem;
+  font-size: 1.25rem;
+}
+
+h2 {
+  margin: 3.5rem 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lesson;
+}
+
+.lessons li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  counter-increment: lesson;
+}
+
+.lessons li::before {
+  content: counter(lesson);
+  width: 1.25rem;
+  font: 700 1.25rem/1.3 var(--display);
+}
+
+/* The whole row of a lesson you can open is its link, and the row reacts to a press. */
+.lesson-ready {
+  position: relative;
+  transition: background-color 300ms ease-out;
+}
+
+.lesson-ready a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.lesson-ready:active {
+  background: var(--jam-pale);
+  transition-duration: 0ms;
+}
+
+.lessons li > div {
+  flex: 1;
+}
+
+.lessons a,
+.lessons div > span {
+  font: 600 1.25rem/1.3 var(--display);
+}
+
+.lessons p {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.tag {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.tag-done {
+  color: var(--leaf);
+  font-weight: 700;
+}
+
+footer {
+  margin-top: 2.5rem;
+  padding-bottom: 2.5rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* Lesson. The buttons stay in one place on every screen, so you can tap Next repeatedly. */
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  min-height: min(100dvh - var(--awning-height) - var(--awning-gap), 44rem);
+}
+
+.lesson .stage {
+  flex: 1;
+  align-items: start;
+}
+
+.lesson nav {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+blockquote {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1rem 1rem 1rem 0.2rem; /* a speech bubble */
+  background: var(--butter-light);
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  font: 700 1.25rem/1.3 var(--display);
+}
+
+dd {
+  margin: 0.15rem 0 0;
+}
+
+article ul {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+}
+
+article li {
+  margin-bottom: 0.6rem;
+}
+
+article li::marker {
+  color: var(--jam);
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.steps {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 2rem 0 max(1.25rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--page) 1.75rem); /* long text fades out beneath */
+}
+
+.steps .button-quiet {
+  margin-right: auto;
+}
+
+/* Quick check */
+
+.answers {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.answer {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.125rem/1.4 var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.answer-right {
+  border-color: var(--leaf);
+  background: var(--leaf-pale);
+}
+
+.answer-wrong {
+  border-color: var(--jam);
+  background: var(--jam-pale);
+}
+
+/* The line is one long dash, pushed out of sight and then pulled in, as if drawn by hand. */
+.mark {
+  flex: none;
+  width: 1.5rem;
+  fill: none;
+  stroke: var(--jam);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.answer-right .mark,
+.answer-wrong .mark {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 400ms var(--settle) 80ms;
+}
+
+.answer-right .mark {
+  stroke: var(--leaf);
+}
+
+.feedback {
+  margin-top: 1.1rem;
+  scroll-margin-bottom: 6rem; /* when scrolled into view, stop above the Back and Next buttons */
+}
+
+.feedback p {
+  margin-bottom: 0.5rem;
+}
+
+/* Play: the lesson 1 slider */
+
+.play {
+  margin-top: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.play label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+}
+
+.play output {
+  font: 700 1.75rem/1 var(--display);
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 2.75rem; /* easy to grab with a thumb */
+  margin: 0 0 0.75rem;
+  appearance: none;
+  background: linear-gradient(to right, var(--jam) var(--filled), var(--line) var(--filled)) center / 100% 0.4rem no-repeat;
+  cursor: grab;
+}
+
+/* Browsers ignore a rule that names another browser's slider, so these can't be combined. */
+input[type="range"]::-webkit-slider-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  appearance: none;
+  border: 2px solid var(--jam);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(53 24 44 / 0.25);
+  transition: transform 250ms var(--settle);
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--jam);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(53 24 44 / 0.25);
+  transition: transform 250ms var(--settle);
+}
+
+input[type="range"]:active {
+  cursor: grabbing;
+}
+
+/* Keyboard focus: ring the handle, not the whole slider, which would cut through the label. */
+input[type="range"]:focus-visible {
+  outline: none;
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.2);
+}
+
+.price-bar {
+  display: grid;
+  grid-template-columns: 1fr auto; /* words on the left, price on the right */
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.price-bar > span + span {
+  font: 700 1.5rem/1 var(--display);
+}
+
+.bar {
+  grid-column: 1 / -1; /* a row of its own, at every screen width */
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--butter);
+  transition: background-color 250ms ease-out; /* the length follows your finger, so no delay there */
+}
+
+.bar-best {
+  background: var(--jam);
+}
+
+.outcome {
+  min-height: 8.5rem; /* so the bars below stay still while the slider moves */
+  margin-bottom: 0.5rem;
+}
+
+/* Less motion: colours still change and text still fades, but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .stripe::before,
+  .mark {
+    transition: none !important;
+  }
+
+  .button:active,
+  .answer:active {
+    transform: none;
+  }
+
+  .shake {
+    animation: none;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
