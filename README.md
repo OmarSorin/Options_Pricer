@@ -84,6 +84,27 @@ pip install -e ".[app]"
 streamlit run app/streamlit_app.py
 ```
 
+## Options from Zero: lessons for beginners
+
+A small website that teaches options to people who have never bought a share, through the story
+of one invented bakery. Six lessons are planned and the first three are ready: what an option
+is, calls, and puts as insurance. Each has something to play with and a few quick checks.
+
+It's built with React and TypeScript in [`web/`](web), with a FastAPI layer over `optionlab` in
+[`api/`](api) that will supply the prices from lesson 4 on.
+
+```bash
+cd web
+npm install
+npm run dev        # the lessons, at http://localhost:5173
+npm test
+```
+
+```bash
+pip install -e ".[api]"
+uvicorn api.main:app --reload    # the API; try it at http://localhost:8000/docs
+```
+
 ## Binomial tree convergence
 
 The CRR tree converges to the Black-Scholes price, zig-zagging between odd and even
