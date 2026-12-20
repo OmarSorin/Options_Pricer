@@ -5,7 +5,7 @@ import { MotionGlobalConfig } from "motion/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import App from "./App";
 import { lessons } from "./lessons";
-import { loadProgress } from "./progress";
+import { loadProgress, saveProgress } from "./progress";
 
 const lesson1 = lessons[0];
 MotionGlobalConfig.skipAnimations = true; // screens change at once, so tests do not wait
@@ -50,23 +50,25 @@ test("every quick check has exactly one right answer, and feedback for every ans
   }
 });
 
-test("a visitor can go through lesson 1 from start to finish, and it is remembered", async () => {
+const writtenLessons = lessons.filter((lesson) => lesson.screens.length > 0);
+
+test.each(writtenLessons)("a visitor can go through lesson $id from start to finish, and it is remembered", async (lesson) => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(screen.getByRole("link", { name: "Start lesson 1" }));
+  await user.click(screen.getByRole("link", { name: lesson.title }));
 
-  for (const [i, current] of lesson1.screens.entries()) {
+  for (const [i, current] of lesson.screens.entries()) {
     await waitForHeading(current.title);
     if (current.check) {
       expect(isLocked(button("Next"))).toBe(true);
       await user.click(button(current.check.answers.find((a) => a.correct)!.text));
     }
-    const isLast = i === lesson1.screens.length - 1;
+    const isLast = i === lesson.screens.length - 1;
     await user.click(button(isLast ? "Finish lesson" : "Next"));
   }
 
   await waitForHeading("Options from Zero");
-  expect(loadProgress().completed).toEqual([1]);
+  expect(loadProgress().completed).toEqual([lesson.id]);
   expect(screen.getByText("Done")).toBeTruthy();
 });
 
@@ -99,6 +101,12 @@ test("pressing Next too early stays on the screen and says what to do", async ()
   await user.click(button(lesson1.screens[index].check!.answers.find((a) => !a.correct)!.text));
   await user.click(button("Next"));
   expect(screen.getByRole("status").textContent).toContain("Try another answer to go on.");
+});
+
+test("home offers the first lesson that is not finished yet", () => {
+  saveProgress({ completed: [1], place: {} });
+  render(<App />);
+  expect(screen.getByRole("link", { name: "Start lesson 2" })).toBeTruthy();
 });
 
 test("home offers to continue where the visitor stopped", async () => {
