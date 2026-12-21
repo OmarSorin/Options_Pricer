@@ -123,6 +123,29 @@ random inputs). Every test uses fixed seeds, so it is deterministic.
 - **European only.** Plain Monte Carlo doesn't know when to exercise early. American
   options need a regression method such as Longstaff-Schwartz; use `crr_price` instead.
 
+## Whole paths: `simulate_path`
+
+`mc_price` only needs the price at expiry, so it jumps there in one step. The lessons site
+also wants to *show* one possible future, day by day, so `simulate_path` applies the same
+exact formula over many small steps of length dt = T / steps:
+
+    S(t + dt) = S(t) · exp((r − q − σ²/2)·dt + σ·√dt·Z),   a fresh Z ~ N(0, 1) each step
+
+Adding up independent normal log steps gives a normal total with mean (r − q − σ²/2)·T and
+variance σ²·T, which is exactly the one-step formula. So the end of a path has the same
+distribution `mc_price` samples, and a path with more steps is not "more accurate", only
+more detailed. The tests check this three ways: the log steps have the right mean and
+variance (and are uncorrelated), the end points of 20,000 paths price the reference call at
+Black-Scholes' 10.4506 within 4 SE, and at σ = 0 the path is exactly S·e^((r−q)t).
+
+**Which growth rate?** The path grows on average at r − q, the risk-neutral rate. That is
+the right choice for *pricing*: the price is the discounted average payoff in that world.
+It is not a forecast. A real share usually grows faster on average, because investors want
+extra return for taking risk, but that extra return does not change the option's price
+(Black-Scholes doesn't contain it). So the lessons can say "the computer imagines thousands
+of these paths and averages what the option pays", but should not say "this is how the
+share will move".
+
 ## Sources
 
 - P. Boyle (1977), "Options: A Monte Carlo approach", *Journal of Financial Economics* 4(3).

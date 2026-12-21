@@ -125,3 +125,51 @@ def mc_price(
     std_error = samples.std(ddof=1) / np.sqrt(len(samples))  # ddof=1: the sample (unbiased) variance
 
     return MCResult(float(price), float(std_error), int(paths))
+
+
+def simulate_path(
+    S: ArrayLike,
+    T: ArrayLike,
+    r: ArrayLike,
+    sigma: ArrayLike,
+    q: ArrayLike = 0.0,
+    steps: int = 252,
+    seed: int | None = None,
+) -> np.ndarray:
+    """Simulate one possible path of the share price, from today to time T.
+
+    The model is the one `mc_price` samples at expiry, applied one small step at a time.
+    Each step of length dt = T / steps multiplies the price by
+
+        exp((r - q - sigma^2 / 2) * dt + sigma * sqrt(dt) * Z),   Z ~ N(0, 1), independent,
+
+    so the end of the path has exactly the distribution `mc_price` uses: there is no
+    discretisation error at the step times. On average the price grows at r - q, the
+    risk-neutral rate used for pricing; a real share's average growth is usually higher.
+
+    Units match `bs_price`: T in years; r, sigma, q annualised decimals.
+
+    Args:
+        steps: number of steps (an integer >= 1). 252 is about one per trading day for a year.
+        seed: seed for numpy's random generator. The same seed gives exactly the same path.
+
+    Returns:
+        An array of steps + 1 prices: today's price S, then the price after each step.
+        Price i is at time i * T / steps.
+
+    Raises:
+        ValueError: on invalid inputs (as `bs_price`), array inputs, or steps not an
+            integer >= 1.
+    """
+    if any(np.ndim(x) != 0 for x in (S, T, r, sigma, q)):
+        raise ValueError("simulate_path accepts scalar inputs only.")
+    if isinstance(steps, bool) or not isinstance(steps, (int, np.integer)) or steps < 1:
+        raise ValueError(f"steps must be an integer >= 1, got {steps!r}.")
+    # There is no strike here, so S stands in for K in the shared checks.
+    S, _, T, r, sigma, q = (float(x) for x in _validate(S, S, T, r, sigma, q))
+
+    dt = T / steps
+    Z = np.random.default_rng(seed).standard_normal(steps)
+    log_steps = (r - q - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * Z
+    # Adding up the log steps gives the log of (price / S) at each step time.
+    return S * np.exp(np.concatenate(([0.0], np.cumsum(log_steps))))

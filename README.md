@@ -126,6 +126,16 @@ MCResult(price=10.4673..., std_error=0.0330..., paths=100000)
 Both are within one standard error of the Black-Scholes price, 10.4506. The true price lies
 in `price ± 1.96 * std_error` about 95% of the time.
 
+`simulate_path` shows one possible future of the share price, step by step, with the same
+model. The lessons site draws these as a share price chart.
+
+```python
+from optionlab import simulate_path
+
+path = simulate_path(S=100, T=0.25, r=0.05, sigma=0.2, steps=63, seed=42)  # ~ trading days in 3 months
+len(path), path[-1]   # (64, 103.4...): today's price, then one price per step
+```
+
 Implied volatility runs Black-Scholes backwards: given a price, it finds the σ that
 produces it (Newton's method inside a bracket, with bisection as the fallback).
 
@@ -203,6 +213,9 @@ step counts, with an error that falls like 1/N:
   10x more steps gives about 10x less error, at 10x the cost.
 - `mc_price` prices European options only and takes scalar inputs. Its result is random unless
   `seed` is set. The error shrinks like 1/√paths: 10x less error costs 100x more paths.
+- `simulate_path` grows the price on average at the risk-neutral rate r − q, the one used
+  for pricing. It shows what the model assumes, not a forecast: real shares usually grow
+  faster on average. See the [Monte Carlo notes](docs/monte_carlo_notes.md).
 - The Monte Carlo standard error is unreliable when fewer than about 1% of paths finish in
   the money (deep out of the money), and it can even be 0 while the true price is > 0.
 - For σ√T above about 2 (e.g. 200% volatility over one year), a few rare, huge paths carry

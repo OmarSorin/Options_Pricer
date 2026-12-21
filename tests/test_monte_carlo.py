@@ -8,7 +8,7 @@ happen by pure chance only about 6 times in 100,000.
 import numpy as np
 import pytest
 
-from optionlab import MCResult, bs_price, mc_price
+from optionlab import MCResult, bs_price, mc_price, simulate_path
 
 # Reference option from Phase 1: S = K = 100, T = 1, r = 5%, sigma = 20%.
 REF = dict(S=100, K=100, T=1, r=0.05, sigma=0.2)
@@ -201,3 +201,76 @@ def test_bad_inputs_raise_value_error(kwargs, message):
     args = dict(REF, paths=1_000, seed=0) | kwargs
     with pytest.raises(ValueError, match=message):
         mc_price(**args)
+
+
+# --- simulate_path: one possible future of the share price, step by step ----------------
+# Checked against exact facts of the model (the same one mc_price samples at expiry):
+#   ln(S_t+dt / S_t) ~ N((r - q - sigma^2/2) dt, sigma^2 dt), independent steps, and
+#   E[S_T] = S exp((r - q) T). At sigma = 0 there is no randomness and the path is exact.
+
+PATH_REF = dict(S=100, T=1, r=0.05, sigma=0.2)
+
+
+def test_path_starts_at_today_and_has_one_price_per_step():
+    path = simulate_path(**PATH_REF, steps=63, seed=1)
+    assert path.shape == (64,)  # today, then one price after each of the 63 steps
+    assert path[0] == 100
+    assert np.all(path > 0)
+
+
+def test_path_same_seed_gives_identical_path():
+    np.testing.assert_array_equal(simulate_path(**PATH_REF, seed=7), simulate_path(**PATH_REF, seed=7))
+    assert not np.array_equal(simulate_path(**PATH_REF, seed=7), simulate_path(**PATH_REF, seed=8))
+
+
+@pytest.mark.parametrize("q", [0.0, 0.02])
+def test_path_without_volatility_grows_exactly_at_r_minus_q(q):
+    path = simulate_path(S=100, T=2, r=0.05, sigma=0.0, q=q, steps=8, seed=0)
+    times = np.linspace(0, 2, 9)
+    np.testing.assert_allclose(path, 100 * np.exp((0.05 - q) * times), rtol=1e-12)
+
+
+def test_path_at_expiry_today_stays_at_today_price():
+    np.testing.assert_array_equal(simulate_path(S=100, T=0, r=0.05, sigma=0.2, steps=5, seed=0), np.full(6, 100.0))
+
+
+def test_path_steps_have_the_right_mean_and_variance():
+    # 200,000 steps of one long path. Each log step has mean (r - sigma^2/2) dt and variance
+    # sigma^2 dt. The sample variance is uncertain by about sqrt(2 / n) ≈ 0.3% of itself,
+    # so 2% is a comfortable margin; the mean is checked to 4 standard errors.
+    n, T = 200_000, 1.0
+    dt = T / n
+    log_steps = np.diff(np.log(simulate_path(**PATH_REF, steps=n, seed=3)))
+    assert log_steps.var(ddof=1) / dt == pytest.approx(0.2**2, rel=0.02)
+    mean_se = 0.2 * np.sqrt(dt) / np.sqrt(n)
+    assert abs(log_steps.mean() - (0.05 - 0.5 * 0.2**2) * dt) < 4 * mean_se
+    # Independent steps: the correlation of each step with the next is 0, give or take 1/sqrt(n).
+    assert abs(np.corrcoef(log_steps[:-1], log_steps[1:])[0, 1]) < 4 / np.sqrt(n)
+
+
+def test_path_ends_price_the_option_like_black_scholes():
+    # The end points of many paths are samples of the price at expiry, so the discounted
+    # average call payoff must match Black-Scholes (10.4506) and E[S_T] = S e^{rT}, within
+    # 4 standard errors. This ties the step-by-step path to the reference price.
+    ends = np.array([simulate_path(**PATH_REF, steps=20, seed=s)[-1] for s in range(20_000)])
+    payoffs = np.exp(-0.05) * np.maximum(ends - 100, 0)
+    assert abs(payoffs.mean() - 10.4506) < 4 * payoffs.std(ddof=1) / np.sqrt(len(payoffs))
+    assert abs(ends.mean() - 100 * np.exp(0.05)) < 4 * ends.std(ddof=1) / np.sqrt(len(ends))
+
+
+@pytest.mark.parametrize(
+    "kwargs, message",
+    [
+        (dict(S=0), "Spot price S"),
+        (dict(T=-1), "Time to expiry T"),
+        (dict(sigma=-0.1), "Volatility sigma"),
+        (dict(q=np.inf), "finite"),
+        (dict(S=np.array([100.0, 110.0])), "scalar inputs only"),
+        (dict(steps=0), "steps must be an integer >= 1"),
+        (dict(steps=2.5), "steps must be an integer >= 1"),
+        (dict(steps=True), "steps must be an integer >= 1"),
+    ],
+)
+def test_path_bad_inputs_raise_value_error(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        simulate_path(**(dict(PATH_REF, seed=0) | kwargs))
