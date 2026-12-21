@@ -81,3 +81,19 @@ def test_lesson_6_discounting_example():
     call = bs_price(S=100, K=100, T=0.25, r=RATE, sigma=SIGMA)
     assert round(call * np.exp(RATE * 0.25), 2) == 5.07
     assert round(call, 2) == 5.01
+
+
+def test_lesson_5_three_month_move():
+    # "This has a name": a typical move over three months is about 11%, half the yearly 22%,
+    # because moves grow with the square root of time. Checked on the formula (sigma * sqrt(T))
+    # and on the simulated paths the charts draw (spread of the log return over 3 months).
+    assert round(100 * SIGMA * np.sqrt(0.25)) == 11
+    ends = np.array([simulate_path(S=100, T=0.25, r=RATE, sigma=SIGMA, steps=63, seed=s)[-1] for s in range(20_000)])
+    assert round(100 * np.std(np.log(ends / 100))) == 11
+
+
+def test_lesson_5_a_year_costs_about_twice_three_months():
+    # Same screen, More detail: a one-year call ($11.20) costs about twice a three-month one
+    # ($5.01), not four times. "About twice" means between 2 and 2.5 here.
+    ratio = price(months=12) / price(months=3)
+    assert 2 <= ratio < 2.5

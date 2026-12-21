@@ -55,9 +55,19 @@ export const lesson5: Lesson = {
           </p>
           <p>
             It’s given as a percentage for a year. Poppyseed’s is 22%: in a typical year, its price moves up or down
-            by about 22%. Comet’s is 50%.
+            by about 22%, so about $22 on a $100 share. Some years less, some more. Comet’s is 50%.
+          </p>
+          <p>
+            Over three months, a typical move is about half the yearly one, 11% for Poppyseed, not a quarter. Ups and
+            downs partly cancel out.
           </p>
         </>
+      ),
+      more: (
+        <p>
+          A typical move grows with the square root of time: four times as long gives twice the move, not four times.
+          That is mostly why, in lesson 4, a call for a year ($11.20) cost about twice a call for three months ($5.01).
+        </p>
       ),
     },
     {
