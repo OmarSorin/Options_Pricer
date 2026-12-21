@@ -86,3 +86,13 @@ test("the price scale covers everything drawn, with at most 6 grid lines", () =>
     expect(high).toBeGreaterThanOrEqual(top);
   }
 });
+
+test("the formula's line is drawn over the simulated line, so it stays visible where they meet", async () => {
+  fakeApi();
+  const { container } = render(<ConvergenceChart />);
+  await userEvent.click(screen.getByRole("button", { name: "Run the simulation" }));
+  await waitFor(() => expect(container.querySelector(".formula-line")).toBeTruthy());
+  const svg = container.querySelector(".path-chart svg")!;
+  expect(svg.compareDocumentPosition(container.querySelector(".formula-line")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(container.querySelector(".chart-legend .formula-key")?.textContent).toBe("The formula");
+});

@@ -976,3 +976,10 @@ input[type="range"]:active::-moz-range-thumb {
 .play-results {
   scroll-margin-bottom: 7rem;
 }
+
+/* The formula's price on the convergence chart: blueberry, the second line colour, so it stands
+   out from the raspberry simulated line it is drawn over. */
+.formula-line,
+.formula-key::before {
+  border-top-color: var(--blueberry);
+}

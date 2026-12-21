@@ -131,9 +131,10 @@ export const lesson6: Lesson = {
             earlier.
           </p>
           <p>
-            Every fair price in lessons 4 and 5 came from this formula. The dashed line in the chart is its answer for
-            Maya’s call: $5.01.
+            Every fair price in lessons 4 and 5 came from this formula. On the chart two screens back, its answer for
+            Maya’s call was the blue dashed line: $5.01. The simulation closed in on it.
           </p>
+          <p>The formula only works for simple options like Maya’s. Options with more complicated rules have none.</p>
         </>
       ),
       more: (

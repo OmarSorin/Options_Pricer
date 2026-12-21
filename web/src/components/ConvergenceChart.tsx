@@ -72,11 +72,12 @@ export function ConvergenceChart() {
         ))}
         {result && (
           <div key={shown.play}>
-            <span className="strike-line" style={{ top: `${y(formula)}%` }} />
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sweep">
               <path className="band" d={`M${line(highs)}L${line(lows).split("L").reverse().join("L")}Z`} />
               <path className="line-1" d={`M${line(result.estimates.map((e) => e.price))}`} />
             </svg>
+            {/* After the simulated line, so it is drawn on top where the two meet. */}
+            <span className="strike-line formula-line" style={{ top: `${y(formula)}%` }} />
             <span className="dot late line-1" style={{ left: "100%", top: `${y(result.estimates[FUTURES.length - 1].price)}%` }} />
           </div>
         )}
@@ -97,7 +98,7 @@ export function ConvergenceChart() {
           <span>
             <span className="band-key" /> Likely range
           </span>
-          <span className="strike-key">The formula</span>
+          <span className="strike-key formula-key">The formula</span>
         </div>
 
         {result && (
