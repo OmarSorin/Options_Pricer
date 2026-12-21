@@ -26,7 +26,7 @@ futures of the bakery's share, drawn from the same model that prices the options
 | 3 | Puts and insurance | Puts, and using one to protect a share you own | ready |
 | 4 | What makes an option cost more | Share price, time and strike, with live prices | ready |
 | 5 | Volatility | A calm share against a jumpy one, and why jumpy means dearer | ready |
-| 6 | How computers price options | Simulation (Monte Carlo) and the Black-Scholes formula | planned |
+| 6 | How computers price options | Averaging imagined futures (Monte Carlo) up to 100,000, and the Black-Scholes formula | ready |
 
 ## How it's built
 
@@ -36,15 +36,16 @@ optionlab (Python)  ->  FastAPI (api/)  ->  React + TypeScript site (web/, Vite)
 
 - **[`src/optionlab`](src/optionlab):** the pricing maths: Black-Scholes, the Greeks, a binomial
   tree, Monte Carlo, implied volatility, and simulated share price paths. numpy and scipy only.
-- **[`api/`](api):** a thin FastAPI layer with two endpoints, `/api/price` and `/api/path`. It
-  checks input limits and calls the library; no pricing maths lives there.
+- **[`api/`](api):** a thin FastAPI layer: `/api/price` (Black-Scholes), `/api/mc` (Monte Carlo
+  with its standard error), and `/api/path` and `/api/paths` (simulated futures). It checks
+  input limits and calls the library; no pricing maths lives there.
 - **[`web/`](web):** the lessons site, in React and TypeScript with Vite. It computes only the
   payoff at expiry itself, so payoff charts respond instantly; every price and price path comes
   from the API.
 
 ## How the numbers are checked
 
-- **1,978 Python tests and 65 site tests** (pytest, vitest).
+- **1,992 Python tests and 75 site tests** (pytest, vitest).
 - **Outside references:** Black-Scholes prices agree with QuantLib's analytic engine to 1e-8;
   the tree, Monte Carlo and implied volatility are cross-checked against QuantLib too, and
   against worked examples from Hull's *Options, Futures, and Other Derivatives*.
@@ -92,7 +93,7 @@ The library came first; the lessons site is built on top of it.
   - [x] Lessons 1 to 3, with interactive payoff charts
   - [ ] Check the lessons on a phone (done), and with a real beginner
   - [x] Lessons 4 and 5, with simulated share price charts and live prices
-  - [ ] Lesson 6, with a Monte Carlo convergence chart
+  - [x] Lesson 6, with a fan of 50 futures and a Monte Carlo convergence chart
   - [ ] An AI tutor that takes every number from `optionlab`
   - [ ] A playground for free exploration, and screenshots
 
