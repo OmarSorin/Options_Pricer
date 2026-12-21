@@ -3,7 +3,27 @@
 /** Every lesson starts from a Poppyseed share at $100, with interest at 5% a year. */
 export const SHARE_PRICE = 100;
 export const RATE = 0.05;
+// Poppyseed's volatility: it makes Maya's three-month $100 call worth $5.01, her $5 premium.
+// tests/test_lesson_prices.py checks the prices the lesson text quotes at this value.
+export const POPPYSEED_SIGMA = 0.22;
 const TRADING_DAYS_PER_MONTH = 21; // about 252 a year
+
+export type PriceRequest = { S: number; K: number; months: number; sigma: number; option: "call" | "put" };
+
+/** The fair price of an option, from optionlab's Black-Scholes formula. */
+export async function fetchPrice({ S, K, months, sigma, option }: PriceRequest): Promise<number> {
+  const params = new URLSearchParams({
+    S: String(S),
+    K: String(K),
+    T: String(months / 12),
+    r: String(RATE),
+    sigma: String(sigma),
+    option,
+  });
+  const response = await fetch(`/api/price?${params}`);
+  if (!response.ok) throw new Error(`The API answered ${response.status}`);
+  return (await response.json()).price;
+}
 
 /** One possible path of a share price that starts at $100: one price per trading day. */
 export async function fetchPath(sigma: number, months: number, seed: number): Promise<number[]> {

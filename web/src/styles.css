@@ -781,6 +781,7 @@ input[type="range"]:active::-moz-range-thumb {
 
 .results strong {
   margin-left: auto;
+  white-space: nowrap; /* "ends at $100" stays together; the name wraps instead */
 }
 
 .key {
