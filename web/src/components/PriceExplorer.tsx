@@ -2,15 +2,17 @@ import { useEffect, useId, useState } from "react";
 import { fetchPrice, POPPYSEED_SIGMA, SHARE_PRICE } from "../api";
 import { PriceSlider } from "./PriceSlider";
 
-type Vary = "share" | "months" | "strike";
+type Vary = "share" | "months" | "strike" | "volatility";
 
-// Maya's deal from lessons 1 to 3: share price $100, strike $100, expiry in three months.
-const MAYA = { share: SHARE_PRICE, strike: 100, months: 3 };
+// Maya's deal from lessons 1 to 3: share price $100, strike $100, expiry in three months, on
+// Poppyseed's share (volatility in percent here, so the slider moves in whole steps).
+const MAYA = { share: SHARE_PRICE, strike: 100, months: 3, volatility: Math.round(POPPYSEED_SIGMA * 100) };
 
 const SLIDERS: Record<Vary, { label: string; min: number; max: number; words: (value: number) => string }> = {
   share: { label: "Share price today", min: 60, max: 140, words: (v) => `$${v}` },
   months: { label: "Time until expiry", min: 1, max: 12, words: (v) => (v === 1 ? "1 month" : `${v} months`) },
   strike: { label: "Strike price", min: 80, max: 120, words: (v) => `$${v}` },
+  volatility: { label: "Volatility", min: 10, max: 80, words: (v) => `${v}%` },
 };
 
 function money(price: number): string {
@@ -32,7 +34,7 @@ export function PriceExplorer({ vary, option = "call" }: { vary: Vary; option?: 
 
   useEffect(() => {
     let current = true; // an older, slower answer must not replace a newer one
-    fetchPrice({ S: deal.share, K: deal.strike, months: deal.months, sigma: POPPYSEED_SIGMA, option })
+    fetchPrice({ S: deal.share, K: deal.strike, months: deal.months, sigma: deal.volatility / 100, option })
       .then((answer) => {
         if (current) {
           setPrice(answer);
@@ -45,7 +47,7 @@ export function PriceExplorer({ vary, option = "call" }: { vary: Vary; option?: 
     return () => {
       current = false;
     };
-  }, [deal.share, deal.strike, deal.months, option]);
+  }, [deal.share, deal.strike, deal.months, deal.volatility, option]);
 
   const unchanged = [
     vary !== "share" && `share price $${deal.share}`,

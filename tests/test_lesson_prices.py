@@ -8,18 +8,22 @@ would silently go wrong. Each test names the lesson screen that quotes the numbe
 import re
 from pathlib import Path
 
+import numpy as np
 import pytest
+from scipy.stats import norm
 
-from optionlab import bs_price
+from optionlab import bs_price, d1_d2, simulate_path
 
 WEB = Path(__file__).resolve().parents[1] / "web" / "src"
 SIGMA = 0.22  # Poppyseed's volatility, POPPYSEED_SIGMA in web/src/api.ts
+COMET = 0.5  # Comet Café's volatility, COMET_SIGMA in web/src/api.ts
 RATE = 0.05
 
 
-def test_the_site_uses_the_same_volatility_and_rate():
+def test_the_site_uses_the_same_volatilities_and_rate():
     api = (WEB / "api.ts").read_text(encoding="utf-8")
     assert re.search(r"POPPYSEED_SIGMA = ([\d.]+);", api).group(1) == str(SIGMA)
+    assert re.search(r"COMET_SIGMA = ([\d.]+);", api).group(1) == str(COMET)
     assert re.search(r"RATE = ([\d.]+);", api).group(1) == str(RATE)
 
 
@@ -38,7 +42,33 @@ def price(S=100, K=100, months=3, option="call", sigma=SIGMA):
         ("lesson 4, Which call costs most: strike 110, 1 month", dict(K=110, months=1), 0.23),
         ("lesson 4, Which call costs most: strike 90, 6 months", dict(K=90, months=6), 13.86),
         ("lesson 4, And for puts: the put from lesson 3", dict(option="put"), 3.77),
+        ("lesson 5, Comet's call: Poppyseed", dict(), 5.01),
+        ("lesson 5, Comet's call: Comet", dict(sigma=COMET), 10.52),
+        ("lesson 5, Insurance costs more too: Poppyseed", dict(option="put"), 3.77),
+        ("lesson 5, Insurance costs more too: Comet", dict(option="put", sigma=COMET), 9.28),
     ],
 )
 def test_lesson_text_quotes_optionlabs_price(where, inputs, quoted):
     assert price(**inputs) == quoted, where
+
+
+@pytest.mark.parametrize(
+    "where, sigma, in_100",
+    [
+        ("lesson 5, Watch them move: Poppyseed above $130", SIGMA, 1),
+        ("lesson 5, Watch them move: Comet above $130", COMET, 13),
+    ],
+)
+def test_lesson_text_quotes_the_models_chances(where, sigma, in_100):
+    # The chance, in the model the paths come from, that the share ends above $130 in three
+    # months: N(d2) for a strike of 130. "13 times in 100" means it rounds to 13%.
+    _, d2 = d1_d2(S=100, K=130, T=0.25, r=RATE, sigma=sigma)
+    assert round(100 * norm.cdf(d2)) == in_100, where
+
+
+def test_the_chance_formula_matches_the_simulated_paths():
+    # The same chance, counted over 20,000 simulated Comet paths: ties N(d2) to the chart.
+    ends = np.array([simulate_path(S=100, T=0.25, r=RATE, sigma=COMET, steps=63, seed=s)[-1] for s in range(20_000)])
+    share = np.mean(ends > 130)
+    expected = norm.cdf(d1_d2(S=100, K=130, T=0.25, r=RATE, sigma=COMET)[1])
+    assert abs(share - expected) < 4 * np.sqrt(expected * (1 - expected) / len(ends))

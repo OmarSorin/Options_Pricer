@@ -30,6 +30,7 @@ test.each([
   ["share", /share price today/i, "120", { S: "120" }],
   ["months", /time until expiry/i, "12", { T: "1" }],
   ["strike", /strike price/i, "90", { K: "90" }],
+  ["volatility", /volatility/i, "50", { sigma: "0.5" }],
 ] as const)("moving the %s slider asks for the new price", async (vary, label, value, changed) => {
   const fetchMock = fakeApi(7);
   render(<PriceExplorer vary={vary} />);

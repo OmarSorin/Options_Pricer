@@ -6,6 +6,8 @@ export const RATE = 0.05;
 // Poppyseed's volatility: it makes Maya's three-month $100 call worth $5.01, her $5 premium.
 // tests/test_lesson_prices.py checks the prices the lesson text quotes at this value.
 export const POPPYSEED_SIGMA = 0.22;
+// Comet Café, the jumpy rival in lesson 5: its three-month $100 call is worth $10.52.
+export const COMET_SIGMA = 0.5;
 const TRADING_DAYS_PER_MONTH = 21; // about 252 a year
 
 export type PriceRequest = { S: number; K: number; months: number; sigma: number; option: "call" | "put" };
