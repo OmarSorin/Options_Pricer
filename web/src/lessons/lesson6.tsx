@@ -75,7 +75,12 @@ export const lesson6: Lesson = {
           <ConvergenceChart />
           <p>
             With a few futures, the answer depends on luck. With many, the luck evens out and the answer settles
-            down. This is called the <strong>Monte Carlo method</strong>, after the town famous for its casino.
+            down. This is called the <strong>Monte Carlo method</strong>, after the part of Monaco famous for its
+            casino.
+          </p>
+          <p>
+            It isn’t gambling, though. Like an insurer, the computer can’t know which future will happen, but it can
+            know the average.
           </p>
         </>
       ),
@@ -83,7 +88,8 @@ export const lesson6: Lesson = {
         <>
           <p>
             <strong>Likely range.</strong> The shaded band is where the true price probably is, 95 times in 100. To make
-            it half as wide, the computer needs four times as many futures.
+            it half as wide, the computer needs four times as many futures. One run can land closer to the formula at
+            1,000 futures than at 100,000. That is luck: run it again, and the 100,000 answer barely moves.
           </p>
           <p>
             <strong>Not a forecast.</strong> In these futures the share grows, on average, at the interest rate. That is

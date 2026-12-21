@@ -34,7 +34,10 @@ export const lesson5: Lesson = {
       title: "Watch them move",
       body: (
         <>
-          <p>Press play to see one possible three months for each share. Then play it a few more times.</p>
+          <p>
+            Press play to see one possible three months for each share. Play it a few times, and watch how far each
+            line wanders, not just where it ends.
+          </p>
           <PathChart companies={[poppyseed, comet]} />
         </>
       ),
@@ -170,7 +173,7 @@ export const lesson5: Lesson = {
             <li>Higher volatility makes both calls and puts cost more: big moves can pay a lot, and the most you can lose is still the premium.</li>
           </ul>
           <p>
-            You have now seen everything that goes into an option’s price. Lesson 6 shows how a computer puts it all
+            You have now seen the main things that go into an option’s price. Lesson 6 shows how a computer puts them
             together.
           </p>
         </>
