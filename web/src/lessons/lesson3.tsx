@@ -140,6 +140,19 @@ export const lesson3: Lesson = {
           <p>The protection isn’t free, and it ends on expiry day. After that, you would need a new put.</p>
         </>
       ),
+      more: (
+        <>
+          <p>
+            <strong>In real markets.</strong> Options like these are bought and sold every day on exchanges, for
+            shares of real companies. Big investors who own many shares buy puts to protect them, just like you did
+            here. A share with a put is called a <strong>protective put</strong>.
+          </p>
+          <p>
+            One difference from Maya: on an exchange you never meet the other side. The exchange stands in the
+            middle and makes sure every promise is kept.
+          </p>
+        </>
+      ),
     },
     {
       title: "What you know now",

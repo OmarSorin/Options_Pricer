@@ -58,6 +58,12 @@ export function LessonPlayer({ lesson, screenNumber, alreadyDone, goTo, onFinish
                   }}
                 />
               )}
+              {screen.more && (
+                <details className="more">
+                  <summary>More detail</summary>
+                  {screen.more}
+                </details>
+              )}
             </LessonScreen>
           </AnimatePresence>
         </div>
