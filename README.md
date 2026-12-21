@@ -1,10 +1,78 @@
-# optionlab
+# Options from Zero
 
-A Python library for pricing European and American options with several models,
-computing the Greeks, and finding implied volatility. Built as a learning project in
-derivatives pricing.
+A website that teaches options to complete beginners: people who have never bought a share
+and know only school maths. By the end they can explain calls and puts, read a payoff chart,
+and say what makes an option's price go up or down.
+
+The lessons follow one story. Poppyseed Bakery, an invented company, has shares that cost
+$100, and Maya sells you options on them. Each lesson shows one idea per screen: a short
+explanation, a chart or choice to play with, then a quick check question whose feedback
+explains every wrong answer. Progress is saved in the browser, so there are no accounts.
+
+Every option price on the site comes from **optionlab**, a Python pricing library I wrote
+first and tested against QuantLib and textbook values (see [Technical details](#technical-details-the-optionlab-library)).
+
+*For learning, not financial advice. All companies are invented and there is no live market data.*
+
+## The lessons
+
+| # | Lesson | What you learn | State |
+|---|---|---|---|
+| 1 | What is an option? | The right, not the duty, to buy at a fixed price | ready |
+| 2 | Calls | Payoff charts, the break-even point, a call vs. owning the share | ready |
+| 3 | Puts and insurance | Puts, and using one to protect a share you own | ready |
+| 4 | What makes an option cost more | Price, time and the strike | planned |
+| 5 | Volatility | Why a jumpy share makes a dearer option | planned |
+| 6 | How computers price options | Simulation (Monte Carlo) and the Black-Scholes formula | planned |
+
+## How it's built
+
+```
+optionlab (Python)  ->  FastAPI (api/)  ->  React + TypeScript site (web/, Vite)
+```
+
+- **[`src/optionlab`](src/optionlab):** the pricing maths: Black-Scholes, the Greeks, a binomial
+  tree, Monte Carlo and implied volatility. numpy and scipy only.
+- **[`api/`](api):** a thin FastAPI layer. It checks input limits and calls the library; no
+  pricing maths lives there.
+- **[`web/`](web):** the lessons site, in React and TypeScript with Vite. It computes only the
+  payoff at expiry itself, so payoff charts respond instantly; every price comes from the API.
+
+## How the numbers are checked
+
+- **1,913 Python tests and 45 site tests** (pytest, vitest).
+- **Outside references:** Black-Scholes prices agree with QuantLib's analytic engine to 1e-8;
+  the tree, Monte Carlo and implied volatility are cross-checked against QuantLib too, and
+  against worked examples from Hull's *Options, Futures, and Other Derivatives*.
+- **Property-based tests** (hypothesis) on random inputs: put-call parity, no-arbitrage bounds,
+  the Black-Scholes PDE, and analytic vs. numerical Greeks.
+- **Statistical tests for Monte Carlo:** the reported standard error is checked against the
+  real spread of prices over 1,000 seeds.
+- **The lesson text is tested too:** key numbers the lessons quote, such as the break-even
+  share price of $105, are checked against the charts they describe, and the README's code
+  examples are run as tests.
+
+## Run it locally
+
+```bash
+cd web
+npm install
+npm run dev        # the lessons, at http://localhost:5173
+npm test
+```
+
+The API (needed from lesson 4 on):
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows; on macOS/Linux: source .venv/bin/activate
+pip install -e ".[api]"
+uvicorn api.main:app --reload    # try it at http://localhost:8000/docs
+```
 
 ## Roadmap
+
+The library came first; the lessons site is built on top of it.
 
 - [x] Phase 1: Black-Scholes closed-form pricing (European call/put, dividend yield `q`)
 - [x] Phase 2: Greeks, analytic and numerical (bumping)
@@ -12,8 +80,24 @@ derivatives pricing.
 - [x] Phase 4: Monte Carlo pricing with standard error and antithetic variates
 - [x] Phase 5: Implied volatility solver (Newton-Raphson with bisection fallback)
 - [x] Phase 6: Streamlit demo page with plots
+- [ ] Phase 7: Turn the library into a learning app, Options from Zero
+  - [x] Web API around `optionlab` (FastAPI)
+  - [x] Site skeleton: lesson player, quick checks, saved progress
+  - [x] Lessons 1 to 3, with interactive payoff charts
+  - [ ] Check the lessons on a phone, and with a real beginner
+  - [ ] Lessons 4 and 5
+  - [ ] Lesson 6, with a Monte Carlo convergence chart
+  - [ ] An AI tutor that takes every number from `optionlab`
+  - [ ] A playground for free exploration, and screenshots
 
-## Quick example
+---
+
+## Technical details: the optionlab library
+
+A Python library for pricing European and American options with several models,
+computing the Greeks, and finding implied volatility.
+
+### Quick example
 
 ```python
 from optionlab import bs_price, crr_price, delta, vega, theta
@@ -59,7 +143,7 @@ Conventions: `T` in years; `r`, `sigma`, `q` annualised decimals (0.05 = 5%);
 Greeks: vega and rho are per **1.00** change (divide by 100 for per 1%);
 theta is `-dP/dT` **per year** (divide by 365 for per day).
 
-## Install and test
+### Install and test
 
 ```bash
 python -m venv .venv
@@ -71,41 +155,20 @@ pytest
 The convergence plot is regenerated with `pip install -e ".[plots]"` and
 `python scripts/plot_convergence.py`.
 
-## Interactive demo
+### Streamlit demo
 
-A Streamlit page to play with the pricers in the browser: set S, K, T, r, σ, q and the
-number of tree steps, and compare Black-Scholes with the European and American tree.
-It is written for non-experts too: a glossary, plain-English sentences that update with the
-inputs ("if the stock rises $1, the option's price goes up by about $0.64"), and the technical
-details (tree steps, analytic vs numerical Greeks) under "Show the maths".
+The first interactive demo, a Streamlit page to play with the pricers in the browser: set S,
+K, T, r, σ, q and the number of tree steps, and compare Black-Scholes with the European and
+American tree. It is written for non-experts too: a glossary, plain-English sentences that
+update with the inputs ("if the stock rises $1, the option's price goes up by about $0.64"),
+and the technical details (tree steps, analytic vs numerical Greeks) under "Show the maths".
 
 ```bash
 pip install -e ".[app]"
 streamlit run app/streamlit_app.py
 ```
 
-## Options from Zero: lessons for beginners
-
-A small website that teaches options to people who have never bought a share, through the story
-of one invented bakery. Six lessons are planned and the first three are ready: what an option
-is, calls, and puts as insurance. Each has something to play with and a few quick checks.
-
-It's built with React and TypeScript in [`web/`](web), with a FastAPI layer over `optionlab` in
-[`api/`](api) that will supply the prices from lesson 4 on.
-
-```bash
-cd web
-npm install
-npm run dev        # the lessons, at http://localhost:5173
-npm test
-```
-
-```bash
-pip install -e ".[api]"
-uvicorn api.main:app --reload    # the API; try it at http://localhost:8000/docs
-```
-
-## Binomial tree convergence
+### Binomial tree convergence
 
 The CRR tree converges to the Black-Scholes price, zig-zagging between odd and even
 step counts, with an error that falls like 1/N:
@@ -115,7 +178,7 @@ step counts, with an error that falls like 1/N:
   <img alt="Left: CRR tree price for 10 to 200 steps, zig-zagging around the Black-Scholes price 10.4506 with shrinking amplitude. Right: log-log plot of the absolute error for 50 to 1000 steps; the envelope of the error follows a 1/N reference line with fitted slope -1.11." src="docs/convergence.png">
 </picture>
 
-## Docs
+### Docs
 
 - [Black-Scholes notes](docs/black_scholes_notes.md): intuition behind d1, d2 and risk-neutral pricing
 - [Greeks notes](docs/greeks_notes.md): intuition, scaling conventions, and how the formulas are verified
@@ -123,7 +186,7 @@ step counts, with an error that falls like 1/N:
 - [Monte Carlo notes](docs/monte_carlo_notes.md): exact sampling, why the error falls like 1/√N, antithetic variates, and how the standard error is tested
 - [Implied volatility notes](docs/implied_vol_notes.md): why there is exactly one answer, Newton vs bisection, the two fixes random testing forced, and where the price stops determining σ
 
-## Known limitations
+### Known limitations
 
 - Black-Scholes assumes constant volatility and constant interest rates (no smile or term structure).
 - Black-Scholes prices European exercise only; use `crr_price(..., exercise="american")` for American options.
