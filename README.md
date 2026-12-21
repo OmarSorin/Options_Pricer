@@ -7,10 +7,13 @@ and say what makes an option's price go up or down.
 The lessons follow one story. Poppyseed Bakery, an invented company, has shares that cost
 $100, and Maya sells you options on them. Each lesson shows one idea per screen: a short
 explanation, a chart or choice to play with, then a quick check question whose feedback
-explains every wrong answer. Progress is saved in the browser, so there are no accounts.
+explains every wrong answer. Screens can carry an optional "More detail" section, such as how
+options are used in real markets. Progress is saved in the browser, so there are no accounts.
 
 Every option price on the site comes from **optionlab**, a Python pricing library I wrote
 first and tested against QuantLib and textbook values (see [Technical details](#technical-details-the-optionlab-library)).
+So does every share price chart: instead of live market data, the site plays simulated
+futures of the bakery's share, drawn from the same model that prices the options.
 
 *For learning, not financial advice. All companies are invented and there is no live market data.*
 
@@ -21,8 +24,8 @@ first and tested against QuantLib and textbook values (see [Technical details](#
 | 1 | What is an option? | The right, not the duty, to buy at a fixed price | ready |
 | 2 | Calls | Payoff charts, the break-even point, a call vs. owning the share | ready |
 | 3 | Puts and insurance | Puts, and using one to protect a share you own | ready |
-| 4 | What makes an option cost more | Price, time and the strike | planned |
-| 5 | Volatility | Why a jumpy share makes a dearer option | planned |
+| 4 | What makes an option cost more | Share price, time and strike, with live prices | ready |
+| 5 | Volatility | A calm share against a jumpy one, and why jumpy means dearer | ready |
 | 6 | How computers price options | Simulation (Monte Carlo) and the Black-Scholes formula | planned |
 
 ## How it's built
@@ -32,15 +35,16 @@ optionlab (Python)  ->  FastAPI (api/)  ->  React + TypeScript site (web/, Vite)
 ```
 
 - **[`src/optionlab`](src/optionlab):** the pricing maths: Black-Scholes, the Greeks, a binomial
-  tree, Monte Carlo and implied volatility. numpy and scipy only.
-- **[`api/`](api):** a thin FastAPI layer. It checks input limits and calls the library; no
-  pricing maths lives there.
+  tree, Monte Carlo, implied volatility, and simulated share price paths. numpy and scipy only.
+- **[`api/`](api):** a thin FastAPI layer with two endpoints, `/api/price` and `/api/path`. It
+  checks input limits and calls the library; no pricing maths lives there.
 - **[`web/`](web):** the lessons site, in React and TypeScript with Vite. It computes only the
-  payoff at expiry itself, so payoff charts respond instantly; every price comes from the API.
+  payoff at expiry itself, so payoff charts respond instantly; every price and price path comes
+  from the API.
 
 ## How the numbers are checked
 
-- **1,913 Python tests and 45 site tests** (pytest, vitest).
+- **1,978 Python tests and 65 site tests** (pytest, vitest).
 - **Outside references:** Black-Scholes prices agree with QuantLib's analytic engine to 1e-8;
   the tree, Monte Carlo and implied volatility are cross-checked against QuantLib too, and
   against worked examples from Hull's *Options, Futures, and Other Derivatives*.
@@ -49,8 +53,9 @@ optionlab (Python)  ->  FastAPI (api/)  ->  React + TypeScript site (web/, Vite)
 - **Statistical tests for Monte Carlo:** the reported standard error is checked against the
   real spread of prices over 1,000 seeds.
 - **The lesson text is tested too:** key numbers the lessons quote, such as the break-even
-  share price of $105, are checked against the charts they describe, and the README's code
-  examples are run as tests.
+  share price of $105, are checked against the charts they describe; every option price the
+  text quotes, such as $10.52 for the jumpy café's call, is checked against `optionlab`; and the
+  README's code examples are run as tests.
 
 ## Run it locally
 
@@ -61,7 +66,8 @@ npm run dev        # the lessons, at http://localhost:5173
 npm test
 ```
 
-The API (needed from lesson 4 on):
+The API, needed from lesson 4 on. In development the site passes `/api` requests on to it,
+so a phone on the same Wi-Fi works too (`npm run dev -- --host`):
 
 ```bash
 python -m venv .venv
@@ -84,8 +90,8 @@ The library came first; the lessons site is built on top of it.
   - [x] Web API around `optionlab` (FastAPI)
   - [x] Site skeleton: lesson player, quick checks, saved progress
   - [x] Lessons 1 to 3, with interactive payoff charts
-  - [ ] Check the lessons on a phone, and with a real beginner
-  - [ ] Lessons 4 and 5
+  - [ ] Check the lessons on a phone (done), and with a real beginner
+  - [x] Lessons 4 and 5, with simulated share price charts and live prices
   - [ ] Lesson 6, with a Monte Carlo convergence chart
   - [ ] An AI tutor that takes every number from `optionlab`
   - [ ] A playground for free exploration, and screenshots
