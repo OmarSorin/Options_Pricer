@@ -45,7 +45,7 @@ optionlab (Python)  ->  FastAPI (api/)  ->  React + TypeScript site (web/, Vite)
 
 ## How the numbers are checked
 
-- **1,992 Python tests and 75 site tests** (pytest, vitest).
+- **1,997 Python tests and 78 site tests** (pytest, vitest).
 - **Outside references:** Black-Scholes prices agree with QuantLib's analytic engine to 1e-8;
   the tree, Monte Carlo and implied volatility are cross-checked against QuantLib too, and
   against worked examples from Hull's *Options, Futures, and Other Derivatives*.
@@ -94,6 +94,8 @@ The library came first; the lessons site is built on top of it.
   - [ ] Check the lessons on a phone (done), and with a real beginner
   - [x] Lessons 4 and 5, with simulated share price charts and live prices
   - [x] Lesson 6, with a fan of 50 futures and a Monte Carlo convergence chart
+  - [x] Simulated-beginner test of all six lessons (four AI personas, from a skimming teenager
+    to a sceptic who rechecks every number), and the fixes it led to
   - [ ] An AI tutor that takes every number from `optionlab`
   - [ ] A playground for free exploration, and screenshots
 
