@@ -46,6 +46,7 @@ def price(S=100, K=100, months=3, option="call", sigma=SIGMA):
         ("lesson 5, Comet's call: Comet", dict(sigma=COMET), 10.52),
         ("lesson 5, Insurance costs more too: Poppyseed", dict(option="put"), 3.77),
         ("lesson 5, Insurance costs more too: Comet", dict(option="put", sigma=COMET), 9.28),
+        ("lesson 6, The famous formula: Maya's call", dict(), 5.01),
     ],
 )
 def test_lesson_text_quotes_optionlabs_price(where, inputs, quoted):
@@ -72,3 +73,11 @@ def test_the_chance_formula_matches_the_simulated_paths():
     share = np.mean(ends > 130)
     expected = norm.cdf(d1_d2(S=100, K=130, T=0.25, r=RATE, sigma=COMET)[1])
     assert abs(share - expected) < 4 * np.sqrt(expected * (1 - expected) / len(ends))
+
+
+def test_lesson_6_discounting_example():
+    # "More futures, steadier answer", More detail: an average payment of $5.07 in three
+    # months is worth $5.01 today. The undiscounted average is the price grown at the rate r.
+    call = bs_price(S=100, K=100, T=0.25, r=RATE, sigma=SIGMA)
+    assert round(call * np.exp(RATE * 0.25), 2) == 5.07
+    assert round(call, 2) == 5.01
