@@ -34,7 +34,7 @@ test("playing asks optionlab for a three-month path and shows where it ends", as
   render(<PathChart companies={[calm]} showCall />);
   await userEvent.click(screen.getByRole("button", { name: "Play three months" }));
 
-  await waitFor(() => expect(results()).toEqual(["Poppyseed BakeryA $100 call pays $12ends at $112"]));
+  await waitFor(() => expect(results()).toEqual(["Poppyseed BakeryIts call pays $12ends at $112"]));
   const url = new URL(fetchMock.mock.calls[0][0], "http://site");
   expect(url.pathname).toBe("/api/path");
   expect(Object.fromEntries(url.searchParams)).toMatchObject({ S: "100", T: "0.25", r: "0.05", sigma: "0.2", steps: "63" });
@@ -46,7 +46,7 @@ test("a call that ends below the strike pays nothing", async () => {
   fakeApi([100, 97, 91.2]);
   render(<PathChart companies={[calm]} showCall />);
   await userEvent.click(screen.getByRole("button", { name: "Play three months" }));
-  await waitFor(() => expect(results()).toEqual(["Poppyseed BakeryA $100 call pays nothingends at $91"]));
+  await waitFor(() => expect(results()).toEqual(["Poppyseed BakeryIts call pays nothingends at $91"]));
 });
 
 test("two companies get two paths, each with its own seed and volatility", async () => {

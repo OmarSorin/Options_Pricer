@@ -65,7 +65,9 @@ export function PathChart({ companies, months = 3, strike = 100, showCall = fals
                   {company.name}
                   {showCall && end !== undefined && (
                     <small key={shown?.play} className="late">
-                      A ${strike} call pays {pays > 0 ? `$${pays}` : "nothing"}
+                      {/* Not "a $100 call": beginners read that as a call costing $100. The text around
+                          the chart says which call this is. */}
+                      Its call pays {pays > 0 ? `$${pays}` : "nothing"}
                     </small>
                   )}
                 </span>

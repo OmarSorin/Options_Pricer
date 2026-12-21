@@ -156,7 +156,7 @@ export const lesson4: Lesson = {
         <>
           <p>
             The formula needs one more thing: how much the share price moves around. Press play to see one possible
-            three months for Poppyseed.
+            three months for Poppyseed, and what Maya’s call would pay at the end.
           </p>
           <PathChart companies={[{ name: "Poppyseed Bakery", sigma: POPPYSEED_SIGMA }]} showCall />
           <p className="note">
