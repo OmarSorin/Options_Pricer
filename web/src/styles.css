@@ -576,6 +576,10 @@ article li::marker {
   font-variant-numeric: tabular-nums;
 }
 
+.play + p {
+  margin-top: 1.5rem; /* text after a chart starts clear of its results */
+}
+
 .play label {
   display: flex;
   justify-content: space-between;

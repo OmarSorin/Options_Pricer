@@ -69,8 +69,12 @@ export const lesson3: Lesson = {
       title: "Your put as a picture",
       body: (
         <>
-          <p>Here is the put by itself, without your share. It gains when the price falls.</p>
+          <p>Here is the put by itself, as if you had no share. It gains when the price falls.</p>
           <PayoffChart lines={[yourPut]} />
+          <p>
+            How, without a share? If a share costs $60 on expiry day, you could buy one for $60 and sell it to Maya
+            for $100. That’s $40, minus the $4 premium: $36 ahead.
+          </p>
         </>
       ),
     },
