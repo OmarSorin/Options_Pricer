@@ -42,6 +42,22 @@ export async function fetchPath(sigma: number, months: number, seed: number): Pr
   return (await response.json()).prices;
 }
 
+/** Several possible paths at once (path i uses seed + i), for a fan of futures. */
+export async function fetchPaths(sigma: number, months: number, seed: number, count: number): Promise<number[][]> {
+  const params = new URLSearchParams({
+    S: String(SHARE_PRICE),
+    T: String(months / 12),
+    r: String(RATE),
+    sigma: String(sigma),
+    steps: String(months * TRADING_DAYS_PER_MONTH),
+    seed: String(seed),
+    count: String(count),
+  });
+  const response = await fetch(`/api/paths?${params}`);
+  if (!response.ok) throw new Error(`The API answered ${response.status}`);
+  return (await response.json()).paths;
+}
+
 /** A new seed for every play, so each press draws a different path. */
 export function randomSeed(): number {
   return Math.floor(Math.random() * 2 ** 32);

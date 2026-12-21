@@ -1,7 +1,8 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
-import { gridPrices, PathChart, priceRange } from "./PathChart";
+import { PathChart } from "./PathChart";
+import { gridPrices, priceRange } from "./PriceAxes";
 
 afterEach(() => {
   cleanup();

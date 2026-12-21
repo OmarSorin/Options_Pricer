@@ -815,6 +815,12 @@ input[type="range"]:active::-moz-range-thumb {
   vector-effect: non-scaling-stroke;
 }
 
+/* Many futures at once: thin and see-through, so where they bunch up looks darker. */
+.fan path {
+  stroke-width: 1.5;
+  stroke-opacity: 0.35;
+}
+
 /* The path is uncovered from left to right, like the days passing. */
 .sweep {
   animation: sweep 1.6s linear both;
