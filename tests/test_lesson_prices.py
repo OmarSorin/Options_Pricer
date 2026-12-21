@@ -76,8 +76,8 @@ def test_the_chance_formula_matches_the_simulated_paths():
 
 
 def test_lesson_6_discounting_example():
-    # "More futures, steadier answer", More detail: an average payment of $5.07 in three
-    # months is worth $5.01 today. The undiscounted average is the price grown at the rate r.
+    # "Money later is worth less": the call pays about $5.07 on average in three months, which
+    # is $5.01 in today's money. The undiscounted average is the price grown at the rate r.
     call = bs_price(S=100, K=100, T=0.25, r=RATE, sigma=SIGMA)
     assert round(call * np.exp(RATE * 0.25), 2) == 5.07
     assert round(call, 2) == 5.01

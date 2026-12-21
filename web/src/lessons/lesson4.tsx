@@ -20,8 +20,9 @@ export const lesson4: Lesson = {
             <strong>fair price</strong>: one where, on average, neither of you comes out ahead.
           </p>
           <p>
-            That is hard to work out by hand, so people use a computer. Every price in this lesson is worked out live,
-            with a famous formula you’ll meet in lesson 6.
+            On average over what? Over all the ways the next three months could go. That is hard to work out by hand,
+            so a computer does it. Every price in this lesson is calculated as you move the slider, with a famous
+            formula you’ll meet in lesson 6.
           </p>
           <p>A few things decide the price. Let’s change them one at a time.</p>
         </>

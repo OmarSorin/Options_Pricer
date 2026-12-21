@@ -86,11 +86,6 @@ export const lesson6: Lesson = {
             it half as wide, the computer needs four times as many futures.
           </p>
           <p>
-            <strong>Money later is worth less.</strong> The call pays in three months, and money you get later is worth a
-            little less than money now, because money now could earn interest in the meantime. So the computer shrinks
-            the average a little: an average payment of $5.07 in three months is worth $5.01 today.
-          </p>
-          <p>
             <strong>Not a forecast.</strong> In these futures the share grows, on average, at the interest rate. That is
             the rule for pricing, not a guess about Poppyseed.
           </p>
@@ -119,6 +114,21 @@ export const lesson6: Lesson = {
       },
     },
     {
+      title: "Money later is worth less",
+      body: (
+        <>
+          <p>
+            One last step. The call pays in three months, not today. And money you get later is worth a little less
+            than money you have now, because money now could earn interest in the meantime.
+          </p>
+          <p>
+            So the computer shrinks the average a little. Across all the futures, Maya’s call pays about $5.07 on
+            average, three months from now. In today’s money that is $5.01: the fair price on the chart.
+          </p>
+        </>
+      ),
+    },
+    {
       title: "The famous formula",
       body: (
         <>
@@ -131,7 +141,7 @@ export const lesson6: Lesson = {
             earlier.
           </p>
           <p>
-            Every fair price in lessons 4 and 5 came from this formula. On the chart two screens back, its answer for
+            Every fair price in lessons 4 and 5 came from this formula. On the chart a few screens back, its answer for
             Maya’s call was the blue dashed line: $5.01. The simulation closed in on it.
           </p>
           <p>The formula only works for simple options like Maya’s. Options with more complicated rules have none.</p>
