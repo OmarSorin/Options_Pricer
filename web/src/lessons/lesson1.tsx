@@ -162,8 +162,8 @@ export const lesson1: Lesson = {
             closer look at options to buy, like yours.
           </p>
           <p className="note">
-            Real options are mostly traded on an exchange, between people who never meet. In the US, one usually
-            covers 100 shares. The idea is the same as your deal with Maya.
+            Real options are mostly traded on an exchange, a marketplace for shares and options, between people who
+            never meet. In the US, one option usually covers 100 shares. The idea is the same as your deal with Maya.
           </p>
         </>
       ),

@@ -55,7 +55,7 @@ export const lesson4: Lesson = {
         question: "Why does a higher share price today make the call cost more?",
         answers: [
           {
-            text: "The call is closer to paying out",
+            text: "The call is closer to paying something",
             correct: true,
             feedback: "A call pays when the share ends above $100. The higher it starts, the more likely that is, and the more it may pay.",
           },
@@ -146,7 +146,7 @@ export const lesson4: Lesson = {
       more: (
         <p>
           The strike works the other way too: a higher strike lets you sell for more, so the put costs more. And
-          more time usually makes a put dearer, for the same reason as a call: more room for the price to move.
+          more time usually makes a put more expensive, for the same reason as a call: more room for the price to move.
         </p>
       ),
     },

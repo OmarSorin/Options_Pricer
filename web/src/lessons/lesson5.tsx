@@ -12,7 +12,7 @@ const comet: Company = { name: "Comet Café", sigma: COMET_SIGMA };
 export const lesson5: Lesson = {
   id: 5,
   title: "Volatility",
-  summary: "Why a jumpy share makes a dearer option.",
+  summary: "Why a jumpy share makes an option cost more.",
   screens: [
     {
       title: "Two shares, both $100",

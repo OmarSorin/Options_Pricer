@@ -39,7 +39,7 @@ export function PayoffChart({ lines }: { lines: Line[] }) {
       <div className={fallsToTheRight ? "chart labels-right" : "chart"} role="img" aria-label={`Payoff chart: ${lines.map((l) => l.name).join(" and ")}`}>
         {[20, 0, -20].map((profit) => (
           <span key={profit} className={profit === 0 ? "grid-line grid-zero" : "grid-line"} style={{ top: `${y(profit)}%` }}>
-            <span>{profit === 0 ? "even" : aheadOrBehind(profit)}</span>
+            <span>{profit === 0 ? "$0" : aheadOrBehind(profit)}</span>
           </span>
         ))}
         <span className="chart-marker" style={{ left: `${x(sharePrice)}%` }} />

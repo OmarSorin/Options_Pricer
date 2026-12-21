@@ -30,7 +30,9 @@ export const lesson2: Lesson = {
       title: "Your call as a picture",
       body: (
         <>
-          <p>The line shows how you end up for each share price. Higher is better.</p>
+          <p>
+            A <strong>payoff chart</strong>: how you end up for each share price. Higher is better.
+          </p>
           <PayoffChart lines={[yourCall]} />
         </>
       ),
@@ -83,7 +85,7 @@ export const lesson2: Lesson = {
           {
             text: "$108",
             correct: true,
-            feedback: "$100 + $8 = $108. A dearer call needs a bigger rise before it pays off.",
+            feedback: "$100 + $8 = $108. A more expensive call needs a bigger rise before it pays off.",
           },
           {
             text: "$100",
@@ -123,7 +125,7 @@ export const lesson2: Lesson = {
       },
     },
     {
-      title: "The catch",
+      title: "When a call loses",
       body: (
         <>
           <p>A call can look like the better deal: a small loss if things go badly, and a big gain if they go well.</p>
