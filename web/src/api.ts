@@ -42,6 +42,25 @@ export async function fetchPath(sigma: number, months: number, seed: number): Pr
   return (await response.json()).prices;
 }
 
+export type MCResult = { price: number; std_error: number; paths: number };
+
+/** A Monte Carlo price: the average payoff over `paths` imagined futures, with its standard error. */
+export async function fetchMonteCarlo({ S, K, months, sigma, option }: PriceRequest, paths: number, seed: number): Promise<MCResult> {
+  const params = new URLSearchParams({
+    S: String(S),
+    K: String(K),
+    T: String(months / 12),
+    r: String(RATE),
+    sigma: String(sigma),
+    option,
+    paths: String(paths),
+    seed: String(seed),
+  });
+  const response = await fetch(`/api/mc?${params}`);
+  if (!response.ok) throw new Error(`The API answered ${response.status}`);
+  return response.json();
+}
+
 /** Several possible paths at once (path i uses seed + i), for a fan of futures. */
 export async function fetchPaths(sigma: number, months: number, seed: number, count: number): Promise<number[][]> {
   const params = new URLSearchParams({

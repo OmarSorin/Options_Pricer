@@ -723,6 +723,7 @@ input[type="range"]:active::-moz-range-thumb {
 
 .grid-line span {
   position: absolute;
+  z-index: 1; /* above the lines and shading drawn later, so prices stay readable */
   bottom: 0; /* the words stand on their line */
   color: var(--ink-soft);
   font-size: 0.875rem;
@@ -819,6 +820,62 @@ input[type="range"]:active::-moz-range-thumb {
 .fan path {
   stroke-width: 1.5;
   stroke-opacity: 0.35;
+}
+
+/* Convergence chart: the likely range around the simulated price, and the chart's labels. */
+.path-chart .band {
+  fill: var(--jam-pale);
+  stroke: none;
+}
+
+/* Labels placed at their true spot on the axis; the end ones line up with the chart's edges. */
+.futures-axis {
+  position: relative;
+  height: 1.5rem;
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.futures-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.futures-axis span:first-child {
+  transform: none;
+}
+
+.futures-axis span:last-child {
+  transform: translateX(-100%);
+}
+
+.axis-caption {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.chart-legend > span {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.band-key {
+  width: 1.25rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+  background: var(--jam-pale);
 }
 
 /* The path is uncovered from left to right, like the days passing. */
