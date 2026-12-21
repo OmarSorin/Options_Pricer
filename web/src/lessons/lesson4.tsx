@@ -60,8 +60,8 @@ export const lesson4: Lesson = {
             feedback: "A call pays when the share ends above $100. The higher it starts, the more likely that is, and the more it may pay.",
           },
           {
-            text: "Maya charges more when people have more money",
-            feedback: "The price doesn’t depend on who buys. It depends only on the deal and the share.",
+            text: "The premium is always a set percentage of the share price",
+            feedback: "Then a call on an $80 share would cost almost as much as one on a $100 share. It costs about 10 cents, because the share would need a big rise before the call pays anything.",
           },
           {
             text: "A share that has risen will keep rising",

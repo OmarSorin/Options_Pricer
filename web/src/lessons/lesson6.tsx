@@ -104,8 +104,8 @@ export const lesson6: Lesson = {
         question: "One run with 10 futures says the call is worth $7. Another with 100,000 futures says $5. Which do you trust?",
         answers: [
           {
-            text: "$7, because Maya would earn more",
-            feedback: "A fair price isn’t about who earns more. It’s the average over the futures, and 10 is too few to be sure of it.",
+            text: "Halfway between them, $6",
+            feedback: "The two runs aren’t equally good. 100,000 futures pin the price down far better than 10, so mixing in the 10-futures answer only adds luck.",
           },
           {
             text: "$5, because with many futures the luck evens out",
@@ -179,8 +179,8 @@ export const lesson6: Lesson = {
             feedback: "For Maya’s call the formula is exact, and a simulation is always a little off, as the chart showed.",
           },
           {
-            text: "The formula is kept secret",
-            feedback: "It was published in 1973, and it’s taught in finance courses everywhere.",
+            text: "The formula is too slow for computers",
+            feedback: "It’s the other way round. The formula takes a split second, and 100,000 imagined futures take much longer.",
           },
         ],
       },

@@ -93,8 +93,8 @@ export const lesson3: Lesson = {
             feedback: "You never have to. A put is a right, just like a call, and here using it would cost you $30.",
           },
           {
-            text: "Ask Maya for the $4 back, because you didn’t need it",
-            feedback: "Maya keeps the premium. She promised to buy at $100 for three months, and that was worth something.",
+            text: "Collect $30 from Maya, because the share rose by $30",
+            feedback: "That would be a call. A put pays when the price falls below $100. At $130 it pays nothing, so you let it end.",
           },
         ],
       },

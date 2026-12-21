@@ -37,6 +37,7 @@ def price(S=100, K=100, months=3, option="call", sigma=SIGMA):
     [
         ("lesson 4, Where did $5 come from: Maya's call", dict(), 5.01),
         ("lesson 4, The share price today: at $120", dict(S=120), 21.43),
+        ("lesson 4, A head start, feedback: a call on an $80 share, about 10 cents", dict(S=80), 0.10),
         ("lesson 4, Time until expiry: one month", dict(months=1), 2.74),
         ("lesson 4, Time until expiry: one year", dict(months=12), 11.20),
         ("lesson 4, Which call costs most: strike 110, 1 month", dict(K=110, months=1), 0.23),
@@ -97,3 +98,10 @@ def test_lesson_5_a_year_costs_about_twice_three_months():
     # ($5.01), not four times. "About twice" means between 2 and 2.5 here.
     ratio = price(months=12) / price(months=3)
     assert 2 <= ratio < 2.5
+
+
+def test_lesson_5_comet_is_no_more_likely_to_rise():
+    # "Comet's call", feedback: "Comet is no more likely to rise than to fall". In the model,
+    # the chance of ending above today's $100 in three months is N(d2) at a strike of 100.
+    _, d2 = d1_d2(S=100, K=100, T=0.25, r=RATE, sigma=COMET)
+    assert norm.cdf(d2) <= 0.5

@@ -128,8 +128,8 @@ export const lesson5: Lesson = {
         question: "Poppyseed’s call is worth $5.01. Comet’s, with the same strike and time, is worth $10.52. Why?",
         answers: [
           {
-            text: "Comet’s share costs more",
-            feedback: "Both shares cost $100 today. The difference is how far their prices move.",
+            text: "Comet’s share is more likely to rise",
+            feedback: "It isn’t: Comet is no more likely to rise than to fall. Its moves are bigger in both directions, and only the big rises count for the call.",
           },
           {
             text: "Comet makes bigger moves both ways, and only the moves up count for the call",
@@ -137,8 +137,8 @@ export const lesson5: Lesson = {
             feedback: "A big fall costs you no more than a small one: only the premium. A big rise pays a lot. So bigger moves make the call worth more.",
           },
           {
-            text: "Exciting companies always grow faster",
-            feedback: "Comet could just as well fall. Volatility is about how far the price moves, not which way.",
+            text: "Comet is riskier, and risky things always cost more",
+            feedback: "Risk alone isn’t the reason. The call costs more because a big rise pays a lot, while a big fall costs only the premium.",
           },
         ],
       },
