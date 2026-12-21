@@ -14,7 +14,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from optionlab import bs_price, simulate_path
+from optionlab import bs_price, mc_price, simulate_path
 
 app = FastAPI(title="Options from Zero API")
 
@@ -25,6 +25,9 @@ Money = Annotated[float, Query(le=1_000_000)]
 Years = Annotated[float, Query(le=100)]
 Rate = Annotated[float, Query(ge=-1, le=1)]
 Volatility = Annotated[float, Query(le=10)]
+# Random results: the site picks the seed, so a result can be repeated exactly.
+Seed = Annotated[int, Query(ge=0, lt=2**32)]
+Steps = Annotated[int, Query(ge=1, le=1000)]  # a chart needs a few hundred points at most
 
 
 class PriceResponse(BaseModel):
@@ -33,6 +36,16 @@ class PriceResponse(BaseModel):
 
 class PathResponse(BaseModel):
     prices: list[float]
+
+
+class PathsResponse(BaseModel):
+    paths: list[list[float]]
+
+
+class MCResponse(BaseModel):
+    price: float
+    std_error: float
+    paths: int
 
 
 @app.exception_handler(ValueError)
@@ -61,9 +74,9 @@ def path(
     T: Years,
     r: Rate,
     sigma: Volatility,
-    seed: Annotated[int, Query(ge=0, lt=2**32)],
+    seed: Seed,
     q: Rate = 0.0,
-    steps: Annotated[int, Query(ge=1, le=1000)] = 63,
+    steps: Steps = 63,
 ) -> PathResponse:
     """One possible path of the share price: today's price, then one price per step.
 
@@ -73,3 +86,44 @@ def path(
     """
     prices = simulate_path(S=S, T=T, r=r, sigma=sigma, q=q, steps=steps, seed=seed)
     return PathResponse(prices=prices.tolist())
+
+
+@app.get("/api/paths")
+def many_paths(
+    S: Money,
+    T: Years,
+    r: Rate,
+    sigma: Volatility,
+    seed: Seed,
+    count: Annotated[int, Query(ge=1, le=100)],
+    q: Rate = 0.0,
+    steps: Steps = 63,
+) -> PathsResponse:
+    """Several possible paths at once, for drawing many futures together.
+
+    Path i uses seed + i, so each path is the one /api/path would draw with that seed.
+    """
+    return PathsResponse(
+        paths=[simulate_path(S=S, T=T, r=r, sigma=sigma, q=q, steps=steps, seed=seed + i).tolist() for i in range(count)]
+    )
+
+
+@app.get("/api/mc")
+def monte_carlo(
+    S: Money,
+    K: Money,
+    T: Years,
+    r: Rate,
+    sigma: Volatility,
+    seed: Seed,
+    paths: Annotated[int, Query(ge=2, le=1_000_000)],
+    q: Rate = 0.0,
+    option: Literal["call", "put"] = "call",
+) -> MCResponse:
+    """Monte Carlo price and its standard error, as `mc_price` returns them.
+
+    With one seed, a run of n paths uses the first n draws of any longer run, so asking for
+    10, 100, 1,000, ... paths shows one growing sample (the lessons' convergence chart).
+    """
+    result = mc_price(S=S, K=K, T=T, r=r, sigma=sigma, q=q, option=option, paths=paths, seed=seed)
+    return MCResponse(price=result.price, std_error=result.std_error, paths=result.paths)

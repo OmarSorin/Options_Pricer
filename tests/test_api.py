@@ -145,3 +145,67 @@ def test_path_at_the_limits_is_still_valid_json(seed):
 def test_path_required_inputs_cannot_be_left_out(name):
     params = {k: v for k, v in PATH.items() if k != name}
     assert client.get("/api/path", params=params).status_code == 422
+
+
+# --- /api/mc: a Monte Carlo price with its standard error -------------------------------
+
+MC = {"S": 100, "K": 100, "T": 1, "r": 0.05, "sigma": 0.2, "paths": 100_000, "seed": 42}
+
+
+def get_mc(**changes):
+    return client.get("/api/mc", params={**MC, **changes})
+
+
+def test_mc_is_the_library_result():
+    from optionlab import mc_price
+
+    response = get_mc()
+    assert response.status_code == 200
+    expected = mc_price(S=100, K=100, T=1, r=0.05, sigma=0.2, paths=100_000, seed=42)
+    assert response.json() == {"price": expected.price, "std_error": expected.std_error, "paths": 100_000}
+
+
+def test_mc_is_close_to_black_scholes():
+    body = get_mc(option="put", q=0.02).json()
+    assert abs(body["price"] - 6.3301) < 4 * body["std_error"]
+
+
+def test_mc_same_seed_is_a_prefix_of_a_longer_run():
+    # The lesson's convergence chart asks for 10, 30, ... 100,000 paths with one seed. Only the
+    # first 10 draws of the long run are used by the short one, so 10 paths repeat exactly.
+    from optionlab import mc_price
+
+    short = get_mc(paths=10).json()["price"]
+    assert short == mc_price(S=100, K=100, T=1, r=0.05, sigma=0.2, paths=10, seed=42).price
+
+
+@pytest.mark.parametrize(
+    "name, value",
+    [("paths", 1), ("paths", 2_000_000), ("seed", -1), ("option", "banana"), ("sigma", 1000)],
+)
+def test_mc_bad_or_extreme_inputs_are_rejected_by_name(name, value):
+    response = get_mc(**{name: value})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", name]
+
+
+# --- /api/paths: many possible futures at once ------------------------------------------
+
+
+def test_paths_are_the_library_paths_with_consecutive_seeds():
+    from optionlab import simulate_path
+
+    response = client.get("/api/paths", params={**PATH, "count": 3})
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    assert len(paths) == 3
+    for i, prices in enumerate(paths):
+        expected = simulate_path(S=100, T=0.25, r=0.05, sigma=0.2, steps=63, seed=42 + i)
+        assert prices == pytest.approx(expected.tolist(), rel=1e-15)
+
+
+@pytest.mark.parametrize("name, value", [("count", 0), ("count", 101), ("steps", 1001)])
+def test_paths_limits_are_rejected_by_name(name, value):
+    response = client.get("/api/paths", params={**PATH, "count": 10, name: value})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", name]
