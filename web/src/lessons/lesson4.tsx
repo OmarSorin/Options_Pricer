@@ -144,10 +144,23 @@ export const lesson4: Lesson = {
         </>
       ),
       more: (
-        <p>
-          The strike works the other way too: a higher strike lets you sell for more, so the put costs more. And
-          more time usually makes a put more expensive, for the same reason as a call: more room for the price to move.
-        </p>
+        <>
+          <p>
+            The strike works the other way too: a higher strike lets you sell for more, so the put costs more. And
+            more time usually makes a put more expensive, for the same reason as a call: more room for the price to
+            move.
+          </p>
+          <p>
+            <strong>Why only usually? Interest.</strong> A put pays later, and money later is worth a little less than
+            money now (lesson 6 explains why). So at $60 the put is worth $38.76, a little less than the $40 it would
+            save you today. When a put is already far ahead like this, more time can even make it cheaper: for a whole
+            year, it is worth $35.23.
+          </p>
+          <p>
+            Interest is also why, with the share at $100, Maya’s call costs $1.24 more than her put ($5.01 against
+            $3.77), whatever the volatility.
+          </p>
+        </>
       ),
     },
     {

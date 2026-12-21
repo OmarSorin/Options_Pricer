@@ -105,3 +105,15 @@ def test_lesson_5_comet_is_no_more_likely_to_rise():
     # the chance of ending above today's $100 in three months is N(d2) at a strike of 100.
     _, d2 = d1_d2(S=100, K=100, T=0.25, r=RATE, sigma=COMET)
     assert norm.cdf(d2) <= 0.5
+
+
+def test_lesson_4_interest_detail():
+    # "And for puts?", More detail "Why only usually?":
+    # - at a share price of $60 the put is worth $38.76, a little under the $40 it saves;
+    # - there, a one-year put is worth less, $35.23;
+    # - Maya's call costs $1.24 more than her put at any volatility (put-call parity:
+    #   C - P = S - K e^(-rT)).
+    assert price(S=60, option="put") == 38.76
+    assert price(S=60, months=12, option="put") == 35.23
+    for sigma in (0.1, SIGMA, COMET, 0.8):
+        assert round(price(sigma=sigma) - price(sigma=sigma, option="put"), 2) == 1.24
