@@ -14,7 +14,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from optionlab import bs_price
+from optionlab import bs_price, simulate_path
 
 app = FastAPI(title="Options from Zero API")
 
@@ -29,6 +29,10 @@ Volatility = Annotated[float, Query(le=10)]
 
 class PriceResponse(BaseModel):
     price: float
+
+
+class PathResponse(BaseModel):
+    prices: list[float]
 
 
 @app.exception_handler(ValueError)
@@ -49,3 +53,23 @@ def price(
 ) -> PriceResponse:
     """Black-Scholes price of a European call or put, in the same units as `bs_price`."""
     return PriceResponse(price=bs_price(S=S, K=K, T=T, r=r, sigma=sigma, q=q, option=option))
+
+
+@app.get("/api/path")
+def path(
+    S: Money,
+    T: Years,
+    r: Rate,
+    sigma: Volatility,
+    seed: Annotated[int, Query(ge=0, lt=2**32)],
+    q: Rate = 0.0,
+    steps: Annotated[int, Query(ge=1, le=1000)] = 63,
+) -> PathResponse:
+    """One possible path of the share price: today's price, then one price per step.
+
+    Price i is at time i * T / steps. The site picks the seed, so the same seed always draws
+    the same path and "play again" can ask for a new one. 63 steps is about one per trading
+    day for three months.
+    """
+    prices = simulate_path(S=S, T=T, r=r, sigma=sigma, q=q, steps=steps, seed=seed)
+    return PathResponse(prices=prices.tolist())
