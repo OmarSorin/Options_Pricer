@@ -28,6 +28,15 @@ export function PathChart({ companies, months = 3, strike = 100, showCall = fals
 
   return (
     <div className="play path-play">
+      {/* Above the chart, so it is on screen when the text says "press play", even on a phone. */}
+      <button type="button" className="button button-quiet" onClick={play}>
+        {paths ? "Play again" : `Play ${monthWords}`}
+      </button>
+      {failed && (
+        <p role="alert" className="note">
+          The chart can’t reach its price server right now. Please try again in a moment.
+        </p>
+      )}
       <PriceAxes range={range} strike={strike} label={`Share price over ${monthWords}: ${companies.map((c) => c.name).join(" and ")}`}>
         {/* A new key for each play restarts the sweep. */}
         {paths && (
@@ -69,14 +78,6 @@ export function PathChart({ companies, months = 3, strike = 100, showCall = fals
         })}
       </ul>
 
-      {failed && (
-        <p role="alert" className="note">
-          The chart can’t reach its price server right now. Please try again in a moment.
-        </p>
-      )}
-      <button type="button" className="button button-quiet" onClick={play}>
-        {paths ? "Play again" : `Play ${monthWords}`}
-      </button>
     </div>
   );
 }

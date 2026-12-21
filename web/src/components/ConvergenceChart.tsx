@@ -55,7 +55,15 @@ export function ConvergenceChart() {
   const line = (prices: number[]) => prices.map((price, i) => `${x(FUTURES[i])},${y(price)}`).join("L");
 
   return (
-    <div className="play">
+    <div className="play path-play">
+      <button type="button" className="button button-quiet" onClick={play}>
+        {result ? "Run again" : "Run the simulation"}
+      </button>
+      {failed && (
+        <p role="alert" className="note">
+          The simulation can’t reach its price server right now. Please try again in a moment.
+        </p>
+      )}
       <div className="path-chart" role="img" aria-label="Simulated price as the number of imagined futures grows, next to the formula’s price">
         {lines.map((price) => (
           <span key={price} className="grid-line" style={{ top: `${y(price)}%` }}>
@@ -105,14 +113,6 @@ export function ConvergenceChart() {
           </li>
         </ul>
       )}
-      {failed && (
-        <p role="alert" className="note">
-          The simulation can’t reach its price server right now. Please try again in a moment.
-        </p>
-      )}
-      <button type="button" className="button button-quiet" onClick={play}>
-        {result ? "Run again" : "Run the simulation"}
-      </button>
     </div>
   );
 }

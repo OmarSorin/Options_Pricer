@@ -19,6 +19,14 @@ export function FanChart({ sigma, count, months = 3, strike = 100 }: Props) {
 
   return (
     <div className="play path-play">
+      <button type="button" className="button button-quiet" onClick={play}>
+        {paths ? "Play again" : `Play ${count} futures`}
+      </button>
+      {failed && (
+        <p role="alert" className="note">
+          The chart can’t reach its price server right now. Please try again in a moment.
+        </p>
+      )}
       <PriceAxes range={range} strike={strike} label={`${count} possible paths of the share price over ${monthWords}`}>
         {paths && (
           <svg key={shown.play} viewBox="0 0 100 100" preserveAspectRatio="none" className="sweep fan">
@@ -36,14 +44,6 @@ export function FanChart({ sigma, count, months = 3, strike = 100 }: Props) {
           </span>
         )}
       </p>
-      {failed && (
-        <p role="alert" className="note">
-          The chart can’t reach its price server right now. Please try again in a moment.
-        </p>
-      )}
-      <button type="button" className="button button-quiet" onClick={play}>
-        {paths ? "Play again" : `Play ${count} futures`}
-      </button>
     </div>
   );
 }

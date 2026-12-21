@@ -935,8 +935,8 @@ input[type="range"]:active::-moz-range-thumb {
   font-size: 1rem;
 }
 
-.path-play .button {
-  margin-top: 1rem;
+.path-play > .button {
+  margin-bottom: 0.75rem;
 }
 
 /* Less motion: colours still change and text still fades, but nothing moves. */
