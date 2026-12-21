@@ -94,18 +94,17 @@ export const lesson5: Lesson = {
       ),
     },
     {
-      title: "Why jumpy means dearer",
+      title: "Why jumpy costs more",
       body: (
         <>
           <p>
-            When Comet jumps up, its call can pay a lot. When Comet falls, its call pays nothing, and Poppyseed’s pays
-            nothing either.
+            If the share ends below $100, the call pays nothing, whether it fell a little or a lot. Above $100, the
+            higher it ends, the more the call pays.
           </p>
           <p>
-            So big falls cost the call’s owner no more than small ones, but big rises pay much more. A jumpy share
-            gives more chances of a big payout, and that is worth paying for.
+            Comet makes bigger moves both ways. Its big falls cost you nothing extra, but its big rises pay a lot. So
+            its call is worth more. Try the slider:
           </p>
-          <p>Move the slider to change the volatility, and watch the fair price of a three-month $100 call.</p>
           <PriceExplorer vary="volatility" />
         </>
       ),
@@ -120,9 +119,9 @@ export const lesson5: Lesson = {
             feedback: "Both shares cost $100 today. The difference is how far their prices move.",
           },
           {
-            text: "Comet is more likely to make a big jump up, which the call would pay out",
+            text: "Comet makes bigger moves both ways, and only the moves up count for the call",
             correct: true,
-            feedback: "And a big fall still costs only the premium. More big moves mean a dearer call.",
+            feedback: "A big fall costs you no more than a small one: only the premium. A big rise pays a lot. So bigger moves make the call worth more.",
           },
           {
             text: "Exciting companies always grow faster",
