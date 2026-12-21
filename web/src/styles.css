@@ -22,6 +22,7 @@
   --awning-height: clamp(3.5rem, 12vw, 5.5rem);
   --awning-gap: clamp(1.5rem, 6vw, 3rem);
   --chart-height: 11.5rem;
+  --play-overhang: 0rem; /* how far the chart reaches past the text column on each side */
 
   color-scheme: light;
   accent-color: var(--jam);
@@ -33,6 +34,26 @@
     --awning-height: 2.25rem;
     --awning-gap: 1rem;
     --chart-height: 8.5rem;
+  }
+}
+
+/* Laptops and desktops: the chart reaches wider than the text, which keeps a comfortable
+   reading width. Not taller: a two-line chart screen already just fits a 1440x780 window. */
+@media (min-width: 64rem) and (min-height: 46rem) {
+  :root {
+    --play-overhang: 5rem;
+  }
+}
+
+/* Tall windows (a full-screen browser on a 1080p monitor): everything a little larger, and a
+   taller chart. Checked: the tallest lesson screen (two chart lines) fits a 1920x930 window. */
+@media (min-width: 64rem) and (min-height: 58rem) {
+  html {
+    font-size: 112.5%; /* a percentage, so a reader's own font size setting still counts */
+  }
+
+  :root {
+    --chart-height: 14rem;
   }
 }
 
@@ -502,7 +523,7 @@ article li::marker {
 /* Play: the lesson 1 slider */
 
 .play {
-  margin-top: 1.5rem;
+  margin: 1.5rem calc(-1 * var(--play-overhang)) 0;
   font-variant-numeric: tabular-nums;
 }
 
