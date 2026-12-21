@@ -34,7 +34,7 @@ const money = (price: number) => `$${price.toFixed(2)}`;
  * its points, so each point adds futures to the ones before (one growing sample).
  */
 export function ConvergenceChart() {
-  const { shown, failed, play } = usePlay(async () => {
+  const { shown, failed, play, results } = usePlay(async () => {
     const seed = randomSeed();
     const [formula, ...estimates] = await Promise.all([
       fetchPrice(MAYAS_CALL),
@@ -89,30 +89,32 @@ export function ConvergenceChart() {
         ))}
       </div>
       <p className="axis-caption">Number of imagined futures</p>
-      <div className="chart-legend" aria-hidden="true">
-        <span>
-          <span className="key line-1" /> Simulated price
-        </span>
-        <span>
-          <span className="band-key" /> Likely range
-        </span>
-        <span className="strike-key">The formula</span>
-      </div>
+      <div ref={results} className="play-results">
+        <div className="chart-legend" aria-hidden="true">
+          <span>
+            <span className="key line-1" /> Simulated price
+          </span>
+          <span>
+            <span className="band-key" /> Likely range
+          </span>
+          <span className="strike-key">The formula</span>
+        </div>
 
-      {result && (
-        <ul key={shown.play} className="results late" aria-live="polite">
-          {IN_WORDS.map((futures) => (
-            <li key={futures}>
-              <span>{futures.toLocaleString("en-US")} futures</span>
-              <strong>{money(result.estimates[FUTURES.indexOf(futures)].price)}</strong>
+        {result && (
+          <ul key={shown.play} className="results late" aria-live="polite">
+            {IN_WORDS.map((futures) => (
+              <li key={futures}>
+                <span>{futures.toLocaleString("en-US")} futures</span>
+                <strong>{money(result.estimates[FUTURES.indexOf(futures)].price)}</strong>
+              </li>
+            ))}
+            <li>
+              <span>The formula</span>
+              <strong>{money(formula)}</strong>
             </li>
-          ))}
-          <li>
-            <span>The formula</span>
-            <strong>{money(formula)}</strong>
-          </li>
-        </ul>
-      )}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

@@ -10,7 +10,7 @@ type Props = { sigma: number; count: number; months?: number; strike?: number };
  */
 export function FanChart({ sigma, count, months = 3, strike = 100 }: Props) {
   // One request for all the paths: a new random seed each press, path i uses seed + i.
-  const { shown, failed, play } = usePlay(() => fetchPaths(sigma, months, randomSeed(), count));
+  const { shown, failed, play, results } = usePlay(() => fetchPaths(sigma, months, randomSeed(), count));
 
   const paths = shown?.value;
   const range = priceRange(paths ?? []);
@@ -37,13 +37,15 @@ export function FanChart({ sigma, count, months = 3, strike = 100 }: Props) {
         )}
       </PriceAxes>
 
-      <p aria-live="polite">
-        {paths && (
-          <span key={shown.play} className="late">
-            In {paying} of {count} futures the share ends above ${strike}, so the call pays something.
-          </span>
-        )}
-      </p>
+      <div ref={results} className="play-results">
+        <p aria-live="polite">
+          {paths && (
+            <span key={shown.play} className="late">
+              In {paying} of {count} futures the share ends above ${strike}, so the call pays something.
+            </span>
+          )}
+        </p>
+      </div>
     </div>
   );
 }

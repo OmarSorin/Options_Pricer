@@ -20,7 +20,7 @@ const dollars = (price: number) => `$${Math.round(price)}`;
  * Each press of Play draws a new path; it sweeps in from left to right, like time passing.
  */
 export function PathChart({ companies, months = 3, strike = 100, showCall = false }: Props) {
-  const { shown, failed, play } = usePlay(() => Promise.all(companies.map((c) => fetchPath(c.sigma, months, randomSeed()))));
+  const { shown, failed, play, results } = usePlay(() => Promise.all(companies.map((c) => fetchPath(c.sigma, months, randomSeed()))));
 
   const paths = shown?.value;
   const range = priceRange(paths ?? []);
@@ -53,31 +53,32 @@ export function PathChart({ companies, months = 3, strike = 100, showCall = fals
         )}
       </PriceAxes>
 
-      <ul className="results" aria-live="polite">
-        {companies.map((company, i) => {
-          const end = paths?.[i][paths[i].length - 1];
-          const pays = end === undefined ? 0 : Math.round(callPayoff(end, strike));
-          return (
-            <li key={company.name}>
-              <span className={`key line-${i + 1}`} />
-              <span className="path-name">
-                {company.name}
-                {showCall && end !== undefined && (
-                  <small key={shown?.play} className="late">
-                    A ${strike} call pays {pays > 0 ? `$${pays}` : "nothing"}
-                  </small>
+      <div ref={results} className="play-results">
+        <ul className="results" aria-live="polite">
+          {companies.map((company, i) => {
+            const end = paths?.[i][paths[i].length - 1];
+            const pays = end === undefined ? 0 : Math.round(callPayoff(end, strike));
+            return (
+              <li key={company.name}>
+                <span className={`key line-${i + 1}`} />
+                <span className="path-name">
+                  {company.name}
+                  {showCall && end !== undefined && (
+                    <small key={shown?.play} className="late">
+                      A ${strike} call pays {pays > 0 ? `$${pays}` : "nothing"}
+                    </small>
+                  )}
+                </span>
+                {end !== undefined && (
+                  <strong key={shown?.play} className="late">
+                    ends at {dollars(end)}
+                  </strong>
                 )}
-              </span>
-              {end !== undefined && (
-                <strong key={shown?.play} className="late">
-                  ends at {dollars(end)}
-                </strong>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

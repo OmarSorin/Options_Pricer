@@ -86,3 +86,19 @@ test("grid lines are $20 apart, or wider on a stretched scale, never more than 6
   expect(gridPrices(60, 260)).toEqual([60, 100, 140, 180, 220, 260]);
   for (let high = 140; high <= 1000; high += 20) expect(gridPrices(60, high).length).toBeLessThanOrEqual(6);
 });
+
+test("each play brings the results into view, scrolling no more than needed", async () => {
+  fakeApi([100, 104], [100, 99]);
+  const scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scrollIntoView;
+  render(<PathChart companies={[calm]} />);
+  expect(scrollIntoView).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole("button", { name: "Play three months" }));
+  await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+  expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole("list").parentElement);
+  expect(scrollIntoView.mock.calls[0][0]).toMatchObject({ block: "nearest" });
+
+  await userEvent.click(screen.getByRole("button", { name: "Play again" }));
+  await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(2));
+});

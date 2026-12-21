@@ -57,15 +57,16 @@ export function PriceExplorer({ vary, option = "call" }: { vary: Vary; option?: 
 
   return (
     <div className="play">
-      <label htmlFor={sliderId}>
-        {slider.label} <output>{slider.words(value)}</output>
-      </label>
-      <PriceSlider id={sliderId} value={value} onChange={setValue} min={slider.min} max={slider.max} valueText={slider.words} />
-
+      {/* The price comes first, so a phone shows it while the slider moves. */}
       <div className="price-bar" aria-live="polite">
         <span>Fair price of this {option}</span>
         <span>{price === null ? "…" : money(price)}</span>
       </div>
+
+      <label htmlFor={sliderId}>
+        {slider.label} <output>{slider.words(value)}</output>
+      </label>
+      <PriceSlider id={sliderId} value={value} onChange={setValue} min={slider.min} max={slider.max} valueText={slider.words} />
       <p className="note">Everything else as in Maya’s deal: {unchanged.join(", ")}.</p>
       {failed && (
         <p role="alert" className="note">

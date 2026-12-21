@@ -971,3 +971,8 @@ input[type="range"]:active::-moz-range-thumb {
     }
   }
 }
+
+/* After a play, the results scroll into view clear of the sticky Back/Next bar. */
+.play-results {
+  scroll-margin-bottom: 7rem;
+}

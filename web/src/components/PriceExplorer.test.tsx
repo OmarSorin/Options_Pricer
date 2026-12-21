@@ -60,3 +60,13 @@ test("if the API can't be reached, the visitor is told", async () => {
   render(<PriceExplorer vary="share" />);
   expect((await screen.findByRole("alert")).textContent).toMatch(/can’t reach/i);
 });
+
+test("the price sits above the slider, so a phone shows it while the slider moves", async () => {
+  fakeApi(5.0081);
+  const { container } = render(<PriceExplorer vary="volatility" />);
+  await waitFor(() => expect(screen.getByText("$5.01")).toBeTruthy());
+  const price = screen.getByText("$5.01");
+  const slider = screen.getByRole("slider");
+  expect(price.compareDocumentPosition(slider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(container.querySelector(".price-bar")).toBeTruthy();
+});
